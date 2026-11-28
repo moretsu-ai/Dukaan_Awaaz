@@ -6,6 +6,7 @@ import {
   Layers,
   Package,
   Phone,
+  Plus,
   ShieldAlert,
   Tag,
   Trash2,
@@ -28,8 +29,10 @@ import {
 type StockTab = "all" | "expiring" | "reorder";
 
 export function StockPage(): JSX.Element {
-  const { refreshTick, triggerRefresh, openScanner } = useShop();
-  const { speak } = useAudioAssist();
+  const { refreshTick, triggerRefresh, openScanner, previewMode } = useShop();
+  const { speakIfEnabled } = useAudioAssist();
+
+  const isCompactFrame = previewMode === "mobile";
 
   const [tab, setTab] = useState<StockTab>("all");
   const [inventory, setInventory] = useState<InventoryIntelligence | null>(null);
@@ -83,8 +86,9 @@ export function StockPage(): JSX.Element {
       setActionBanner(
         `${productName}: ${res.discount_pct}% clearance active (${formatInr(res.discounted_price)}) — ${res.warning_label}`
       );
-      speak(
-        `${productName} par ${res.discount_pct} percent clearance offer lag gaya hai. ${res.warning_label}.`
+      speakIfEnabled(
+        `${productName} par ${res.discount_pct} percent clearance offer lag gaya hai. ${res.warning_label}.`,
+        "assistant"
       );
     } catch (err) {
       setActionBanner(
@@ -110,8 +114,9 @@ export function StockPage(): JSX.Element {
       setActionBanner(
         `Logged ${res.total_quantity} ${res.unit} ${res.product_name} loss (${formatInr(-res.total_loss_amount)} deducted from Net Profit).`
       );
-      speak(
-        `${res.product_name} ka ${res.total_quantity} ${res.unit} nuksaan ${res.total_loss_amount} rupaye darj ho gaya.`
+      speakIfEnabled(
+        `${res.product_name} ka ${res.total_quantity} ${res.unit} nuksaan ${res.total_loss_amount} rupaye darj ho gaya.`,
+        "assistant"
       );
       setWastageModal(null);
     } catch (err) {
@@ -144,11 +149,37 @@ export function StockPage(): JSX.Element {
     onAction: () => openScanner("supplier"),
   });
 
+  const allTabTap = useTapToSpeak({
+    id: "stock-tab-all",
+    spokenLabel: "All Stock — Sabhi items aur FIFO batches dekhein",
+    onAction: () => setTab("all"),
+  });
+
+  const expiringTabTap = useTapToSpeak({
+    id: "stock-tab-expiring",
+    spokenLabel: "Expiring aur Offers — Jaldi expire hone wale items dekhein",
+    onAction: () => setTab("expiring"),
+  });
+
+  const reorderTabTap = useTapToSpeak({
+    id: "stock-tab-reorder",
+    spokenLabel: "Reorder aur Suppliers — Low stock aur supplier contacts dekhein",
+    onAction: () => setTab("reorder"),
+  });
+
+  const cardGridClass = isCompactFrame
+    ? "grid grid-cols-1 gap-3"
+    : "grid grid-cols-1 gap-3 md:grid-cols-2";
+
+  const expiringTotalCount =
+    (inventory?.expiring_soon_count ?? 0) + (inventory?.expired_blocked_count ?? 0);
+
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-extrabold tracking-tight text-ink">
+    <div className="flex min-w-0 flex-col gap-4 overflow-x-hidden">
+      {/* 1. Top Page Header & Primary Actions (container-safe vertical stack) */}
+      <div className="flex min-w-0 flex-col gap-3">
+        <div className="min-w-0">
+          <h2 className="break-words text-xl font-extrabold tracking-tight text-ink">
             FIFO Stock, Clearance &amp; Suppliers
           </h2>
           <p className="text-xs font-semibold text-neutral-600">
@@ -161,57 +192,79 @@ export function StockPage(): JSX.Element {
             type="button"
             onClick={scanPacketTap.onClick}
             aria-label={scanPacketTap.ariaLabel}
-            className={`tactile-btn inline-flex items-center gap-1.5 bg-indigoDeep px-3.5 text-xs font-extrabold text-white ${scanPacketTap.armedClassName}`}
+            className={`tactile-btn inline-flex min-h-[48px] flex-1 basis-[150px] items-center justify-center gap-1.5 bg-indigoDeep px-3.5 text-xs font-extrabold text-white ${scanPacketTap.armedClassName}`}
           >
-            <Camera className="h-4 w-4 text-turmeric" />
-            3-Mode Scanner
+            <Camera className="h-4 w-4 shrink-0 text-turmeric" />
+            <span className="truncate">3-Mode Scanner</span>
           </button>
 
           <button
             type="button"
             onClick={scanBillTap.onClick}
             aria-label={scanBillTap.ariaLabel}
-            className={`tactile-btn inline-flex items-center gap-1.5 bg-turmeric px-3.5 text-xs font-extrabold text-ink ${scanBillTap.armedClassName}`}
+            className={`tactile-btn inline-flex min-h-[48px] flex-1 basis-[150px] items-center justify-center gap-1.5 bg-turmeric px-3.5 text-xs font-extrabold text-ink ${scanBillTap.armedClassName}`}
           >
-            Bulk Restock Bill
+            <Plus className="h-4 w-4 shrink-0" />
+            <span className="truncate">Bulk Restock Bill</span>
           </button>
         </div>
       </div>
 
-      {/* Sub-Tabs */}
-      <div className="inline-flex w-fit flex-wrap rounded-xl border-2 border-ink bg-white p-1 shadow-tactile-sm">
-        {(
-          [
-            { key: "all", label: "All Stock" },
-            {
-              key: "expiring",
-              label: `Expiring & Offers (${
-                (inventory?.expiring_soon_count ?? 0) + (inventory?.expired_blocked_count ?? 0)
-              })`,
-            },
-            {
-              key: "reorder",
-              label: `Reorder & Suppliers (${inventory?.low_stock_count ?? 0})`,
-            },
-          ] as const
-        ).map((item) => (
-          <button
-            key={item.key}
-            type="button"
-            onClick={() => setTab(item.key)}
-            className={`min-h-[40px] rounded-lg px-3 text-xs font-extrabold ${
-              tab === item.key
-                ? "border-2 border-ink bg-turmeric text-ink"
-                : "text-neutral-700"
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
+      {/* 2. Sub-Tab Bar (wrapping container so count pills never squeeze or overlap) */}
+      <div className="flex w-full flex-wrap gap-2 rounded-xl border-2 border-ink bg-white p-1.5 shadow-tactile-sm">
+        <button
+          type="button"
+          onClick={allTabTap.onClick}
+          aria-label={allTabTap.ariaLabel}
+          className={`inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-extrabold ${
+            tab === "all"
+              ? "border-2 border-ink bg-turmeric text-ink"
+              : "border-2 border-transparent text-neutral-700 hover:bg-cream"
+          } ${allTabTap.armedClassName}`}
+        >
+          <span>All Stock</span>
+          {inventory && (
+            <span className="rounded bg-ink px-1.5 py-0.5 text-[10px] text-turmeric num-mono">
+              {inventory.total_products}
+            </span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={expiringTabTap.onClick}
+          aria-label={expiringTabTap.ariaLabel}
+          className={`inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-extrabold ${
+            tab === "expiring"
+              ? "border-2 border-ink bg-turmeric text-ink"
+              : "border-2 border-transparent text-neutral-700 hover:bg-cream"
+          } ${expiringTabTap.armedClassName}`}
+        >
+          <span>Expiring &amp; Offers</span>
+          <span className="rounded bg-amber px-1.5 py-0.5 text-[10px] text-ink num-mono">
+            {expiringTotalCount}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={reorderTabTap.onClick}
+          aria-label={reorderTabTap.ariaLabel}
+          className={`inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-extrabold ${
+            tab === "reorder"
+              ? "border-2 border-ink bg-turmeric text-ink"
+              : "border-2 border-transparent text-neutral-700 hover:bg-cream"
+          } ${reorderTabTap.armedClassName}`}
+        >
+          <span>Reorder &amp; Suppliers</span>
+          <span className="rounded bg-vermilion px-1.5 py-0.5 text-[10px] text-white num-mono">
+            {inventory?.low_stock_count ?? 0}
+          </span>
+        </button>
       </div>
 
       {actionBanner && (
-        <div className="rounded-xl border-2 border-ink bg-turmeric/40 px-4 py-2.5 text-xs font-extrabold text-ink">
+        <div className="break-words rounded-xl border-2 border-ink bg-turmeric/40 px-4 py-2.5 text-xs font-extrabold text-ink">
           {actionBanner}
         </div>
       )}
@@ -222,83 +275,152 @@ export function StockPage(): JSX.Element {
         </TactileCard>
       ) : inventory ? (
         <>
-          {/* TAB 1: ALL STOCK */}
+          {/* 3. TAB 1: ALL STOCK — Clean 3-Band Vertical Product & FIFO Batch Cards */}
           {tab === "all" && (
-            <div className="grid gap-3 md:grid-cols-2">
-              {inventory.products.map((prod) => (
-                <TactileCard key={prod.id} tone="white" className="p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h3 className="flex items-center gap-1.5 text-base font-extrabold text-ink">
-                        <Package className="h-4 w-4 text-indigoDeep" />
-                        {prod.name}
-                      </h3>
-                      <p className="mt-0.5 text-xs font-bold text-neutral-600 num-mono">
-                        Sell: {formatInr(prod.default_selling_price)} / {prod.unit}
-                      </p>
+            <div className={cardGridClass}>
+              {inventory.products.map((prod) => {
+                const activeBatches = prod.batches.filter((b) => b.qty_remaining > 0);
+                const isExpiringSoon =
+                  prod.days_to_earliest_expiry !== null &&
+                  prod.days_to_earliest_expiry >= 0 &&
+                  prod.days_to_earliest_expiry <= 30;
+
+                return (
+                  <TactileCard
+                    key={prod.id}
+                    tone="white"
+                    className="flex min-w-0 flex-col gap-3 overflow-hidden p-4"
+                  >
+                    {/* Band 1: Title + Price & Total Qty Badge */}
+                    <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <h3 className="flex min-w-0 items-start gap-1.5 text-base font-extrabold leading-snug text-ink">
+                          <Package className="mt-0.5 h-4 w-4 shrink-0 text-indigoDeep" />
+                          <span className="min-w-0 break-words">{prod.name}</span>
+                        </h3>
+                        <p className="mt-0.5 text-xs font-bold text-neutral-600 num-mono">
+                          Sell: {formatInr(prod.default_selling_price)} / {prod.unit}
+                        </p>
+                      </div>
+
+                      <div className="shrink-0 rounded-xl border-2 border-ink bg-cream px-2.5 py-1 text-right">
+                        <p className="text-[10px] font-extrabold uppercase text-neutral-600">
+                          Sellable
+                        </p>
+                        <p className="text-base font-extrabold text-ink num-mono">
+                          {prod.sellable_qty} {prod.unit}
+                        </p>
+                      </div>
                     </div>
-                    <div className="text-right">
-                      <p className="text-xl font-extrabold text-ink num-mono">
-                        {prod.sellable_qty} {prod.unit}
-                      </p>
+
+                    {/* Band 2: Status & Individual FIFO Batch Pills */}
+                    <div className="flex w-full min-w-0 flex-wrap items-center gap-1.5">
                       <StatusTag tone={prod.is_low_stock ? "vermilion" : "forest"}>
-                        {prod.is_low_stock ? "Low Stock" : "In Stock"}
+                        {prod.is_low_stock ? "LOW STOCK" : "IN STOCK"}
+                      </StatusTag>
+
+                      {isExpiringSoon && (
+                        <StatusTag tone="amber">
+                          EXPIRING IN {prod.days_to_earliest_expiry}D
+                        </StatusTag>
+                      )}
+
+                      {prod.expired_qty > 0 && (
+                        <StatusTag tone="vermilion">
+                          {prod.expired_qty} {prod.unit} EXPIRED
+                        </StatusTag>
+                      )}
+
+                      {prod.clearance_discount_pct > 0 && (
+                        <StatusTag tone="indigo">
+                          {prod.clearance_discount_pct}% OFF • {prod.clearance_note}
+                        </StatusTag>
+                      )}
+
+                      <StatusTag tone="cream">
+                        <Layers className="h-3 w-3 shrink-0" />
+                        <span>{prod.batch_split_preview}</span>
                       </StatusTag>
                     </div>
-                  </div>
 
-                  <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                    <StatusTag tone="cream">
-                      <Layers className="h-3 w-3" />
-                      {prod.batch_split_preview}
-                    </StatusTag>
-                    {prod.clearance_discount_pct > 0 && (
-                      <StatusTag tone="amber">
-                        {prod.clearance_discount_pct}% OFF • {prod.clearance_note}
-                      </StatusTag>
+                    {/* Individual FIFO Batch Chips */}
+                    {activeBatches.length > 0 && (
+                      <div className="flex w-full min-w-0 flex-wrap gap-1.5 rounded-xl border-2 border-ink/20 bg-cream p-2">
+                        {activeBatches.map((b, idx) => (
+                          <span
+                            key={b.id}
+                            className={`inline-flex max-w-full items-center gap-1 rounded-md border border-ink px-2 py-1 text-[11px] font-bold num-mono ${
+                              b.is_blocked_expired
+                                ? "bg-red-100 text-vermilion"
+                                : "bg-white text-ink"
+                            }`}
+                          >
+                            <span className="truncate">
+                              Batch {idx + 1}: {b.qty_remaining} ({b.batch_label}) •{" "}
+                              {formatInr(b.cost_price)}
+                            </span>
+                          </span>
+                        ))}
+                      </div>
                     )}
-                    {prod.expired_qty > 0 && (
-                      <StatusTag tone="vermilion">
-                        {prod.expired_qty} {prod.unit} EXPIRED BLOCKED
-                      </StatusTag>
-                    )}
-                  </div>
 
-                  <div className="mt-3 flex justify-end">
-                    <button
-                      type="button"
-                      disabled={prod.total_qty <= 0}
-                      onClick={() => {
-                        setWastageModal({
-                          productId: prod.id,
-                          productName: prod.name,
-                          unit: prod.unit,
-                          maxQty: prod.total_qty,
-                          defaultReason: "spoiled",
-                        });
-                        setWasteQty("1");
-                        setWasteReason("spoiled");
-                      }}
-                      className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border-2 border-ink bg-red-50 px-3 text-xs font-extrabold text-vermilion"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      Log Spoilage / Loss
-                    </button>
-                  </div>
-                </TactileCard>
-              ))}
+                    {/* Band 3: Dedicated Full-Width Actions Footer */}
+                    <div className="flex w-full flex-wrap items-center gap-2 border-t-2 border-ink/15 pt-2.5">
+                      <button
+                        type="button"
+                        disabled={prod.total_qty <= 0}
+                        onClick={() => {
+                          setWastageModal({
+                            productId: prod.id,
+                            productName: prod.name,
+                            unit: prod.unit,
+                            maxQty: prod.total_qty,
+                            defaultReason: "spoiled",
+                          });
+                          setWasteQty("1");
+                          setWasteReason("spoiled");
+                        }}
+                        className="inline-flex min-h-[44px] flex-1 basis-[130px] items-center justify-center gap-1.5 rounded-xl border-2 border-ink bg-red-50 px-3 text-xs font-extrabold text-vermilion disabled:opacity-50"
+                      >
+                        <Trash2 className="h-3.5 w-3.5 shrink-0" />
+                        <span>Log Spoilage</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => openScanner("packet")}
+                        className="inline-flex min-h-[44px] flex-1 basis-[110px] items-center justify-center gap-1.5 rounded-xl border-2 border-ink bg-cream px-3 text-xs font-extrabold text-ink hover:bg-turmeric"
+                      >
+                        <Plus className="h-3.5 w-3.5 shrink-0" />
+                        <span>Add Batch</span>
+                      </button>
+
+                      {isExpiringSoon && (
+                        <button
+                          type="button"
+                          onClick={() => setTab("expiring")}
+                          className="inline-flex min-h-[44px] flex-1 basis-[95px] items-center justify-center gap-1 rounded-xl border-2 border-ink bg-turmeric px-3 text-xs font-extrabold text-ink"
+                        >
+                          <Tag className="h-3.5 w-3.5 shrink-0" />
+                          <span>Offer</span>
+                        </button>
+                      )}
+                    </div>
+                  </TactileCard>
+                );
+              })}
             </div>
           )}
 
-          {/* TAB 2: EXPIRING & OFFERS */}
+          {/* 4. TAB 2: EXPIRING & OFFERS */}
           {tab === "expiring" && (
-            <div className="flex flex-col gap-4">
-              <TactileCard tone="amberSoft" className="p-4">
+            <div className="flex min-w-0 flex-col gap-4">
+              <TactileCard tone="amberSoft" className="min-w-0 overflow-hidden p-4">
                 <h3 className="flex items-center gap-2 text-sm font-extrabold text-ink">
-                  <AlertCircle className="h-4 w-4 text-amber" />
-                  Near-Expiry Batches (≤ 30 Days — Clearance Eligible)
+                  <AlertCircle className="h-4 w-4 shrink-0 text-amber" />
+                  <span>Near-Expiry Batches (≤ 30 Days — Clearance Eligible)</span>
                 </h3>
-                <div className="mt-3 flex flex-col gap-2.5">
+                <div className="mt-3 flex flex-col gap-3">
                   {inventory.expiring_soon_batches.length === 0 ? (
                     <p className="text-xs font-bold text-neutral-600">
                       No batches expiring within 30 days.
@@ -318,34 +440,41 @@ export function StockPage(): JSX.Element {
                       return (
                         <div
                           key={b.batch_id}
-                          className="flex flex-col gap-2.5 rounded-xl border-2 border-ink bg-white p-3.5"
+                          className="flex min-w-0 flex-col gap-3 overflow-hidden rounded-xl border-2 border-ink bg-white p-3.5"
                         >
-                          <div className="flex flex-wrap items-start justify-between gap-2">
-                            <div>
-                              <p className="text-sm font-extrabold text-ink">
-                                {b.product_name} ({b.batch_label})
-                              </p>
-                              <p className="text-xs font-bold text-neutral-600 num-mono">
-                                Qty: {b.qty_remaining} {b.unit} • Cost: {formatInr(b.cost_price)} •
-                                Price: {formatInr(effPrice)} • Recovery: {formatInr(recovery)}
-                              </p>
-                            </div>
-                            <div className="flex flex-wrap gap-1.5">
-                              <StatusTag tone="amber">{b.days_to_expiry}d left</StatusTag>
-                              <StatusTag tone="indigo">
-                                Use before {b.expiry_date}
-                              </StatusTag>
-                            </div>
+                          {/* Dedicated Full-Width "Use before" Warning Banner Row */}
+                          <div className="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-ink bg-amber-100 px-3 py-1.5">
+                            <span className="text-xs font-extrabold text-ink">
+                              Use before {b.expiry_date}
+                            </span>
+                            <StatusTag tone="amber">{b.days_to_expiry}d left</StatusTag>
                           </div>
 
-                          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink/15 pt-2.5">
-                            <span className="flex items-center gap-1 text-xs font-extrabold text-ink">
-                              <Tag className="h-3.5 w-3.5 text-amber" />
-                              {b.clearance_discount_pct > 0
-                                ? `Active: ${b.clearance_discount_pct}% OFF (${b.clearance_note})`
-                                : "Apply 1-Click Clearance Offer:"}
+                          {/* Product & Margin Info */}
+                          <div className="min-w-0">
+                            <p className="break-words text-sm font-extrabold text-ink">
+                              {b.product_name} ({b.batch_label})
+                            </p>
+                            <p className="mt-1 break-words text-xs font-bold text-neutral-600 num-mono">
+                              Qty: {b.qty_remaining} {b.unit} • Cost: {formatInr(b.cost_price)} •
+                              Price: {formatInr(effPrice)} • Recovery: {formatInr(recovery)}
+                            </p>
+                            {b.clearance_discount_pct > 0 && (
+                              <div className="mt-1.5">
+                                <StatusTag tone="forest">
+                                  Active: {b.clearance_discount_pct}% OFF ({b.clearance_note})
+                                </StatusTag>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* 3-Column Wrapping Clearance Discount Controls */}
+                          <div className="flex flex-col gap-2 border-t-2 border-ink/15 pt-2.5">
+                            <span className="flex items-center gap-1.5 text-xs font-extrabold text-ink">
+                              <Tag className="h-3.5 w-3.5 shrink-0 text-amber" />
+                              Apply 1-Click Clearance Discount:
                             </span>
-                            <div className="flex flex-wrap gap-1.5">
+                            <div className="grid w-full grid-cols-3 gap-2">
                               {[15, 20, 30].map((pct) => (
                                 <button
                                   key={pct}
@@ -358,7 +487,7 @@ export function StockPage(): JSX.Element {
                                       pct
                                     )
                                   }
-                                  className={`min-h-[38px] rounded-lg border-2 border-ink px-3 text-xs font-extrabold ${
+                                  className={`min-h-[44px] rounded-xl border-2 border-ink px-2 text-xs font-extrabold ${
                                     b.clearance_discount_pct === pct
                                       ? "bg-forest text-white"
                                       : "bg-turmeric text-ink"
@@ -377,38 +506,44 @@ export function StockPage(): JSX.Element {
               </TactileCard>
 
               {inventory.expired_blocked_batches.length > 0 && (
-                <TactileCard tone="vermilionSoft" className="p-4">
+                <TactileCard tone="vermilionSoft" className="min-w-0 overflow-hidden p-4">
                   <h3 className="flex items-center gap-2 text-sm font-extrabold text-vermilion">
-                    <ShieldAlert className="h-4 w-4" />
-                    EXPIRED — BLOCKED FROM SALE &amp; CLEARANCE
+                    <ShieldAlert className="h-4 w-4 shrink-0" />
+                    <span>Expired Stock (Strictly Blocked)</span>
                   </h3>
-                  <div className="mt-3 flex flex-col gap-2.5">
+                  <div className="mt-3 flex flex-col gap-3">
                     {inventory.expired_blocked_batches.map((b) => (
                       <div
                         key={b.batch_id}
-                        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-ink bg-white p-3.5"
+                        className="flex min-w-0 flex-col gap-3 overflow-hidden rounded-xl border-2 border-ink bg-white p-3.5"
                       >
-                        <div>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <p className="text-sm font-extrabold text-ink">
-                              {b.product_name} ({b.batch_label})
-                            </p>
-                            <StatusTag tone="vermilion">
-                              EXPIRED — BLOCKED FROM SALE
-                            </StatusTag>
-                          </div>
-                          <p className="mt-1 text-xs font-bold text-vermilion num-mono">
-                            Expired: {b.expiry_date} • Qty: {b.qty_remaining} {b.unit} • Est. Loss:{" "}
+                        {/* Dedicated Full-Width Red EXPIRED Banner */}
+                        <div className="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-ink bg-vermilion px-3 py-1.5 text-white">
+                          <span className="text-xs font-extrabold uppercase tracking-wide">
+                            EXPIRED — BLOCKED FROM SALE
+                          </span>
+                          <span className="text-[11px] font-bold num-mono">
+                            {b.expiry_date}
+                          </span>
+                        </div>
+
+                        <div className="min-w-0">
+                          <p className="break-words text-sm font-extrabold text-ink">
+                            {b.product_name} ({b.batch_label})
+                          </p>
+                          <p className="mt-1 break-words text-xs font-bold text-vermilion num-mono">
+                            Qty: {b.qty_remaining} {b.unit} • Est. Loss:{" "}
                             {formatInr(-b.estimated_loss)}
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-2">
+                        {/* Wrapping Controls Row */}
+                        <div className="flex w-full flex-wrap gap-2 border-t-2 border-ink/15 pt-2.5">
                           <button
                             type="button"
                             disabled
                             title="Clearance offers are strictly blocked on expired stock"
-                            className="min-h-[40px] cursor-not-allowed rounded-lg border-2 border-ink/40 bg-neutral-200 px-3 text-xs font-extrabold text-neutral-500"
+                            className="min-h-[44px] flex-1 basis-[120px] cursor-not-allowed rounded-xl border-2 border-ink/40 bg-neutral-200 px-3 text-xs font-extrabold text-neutral-500"
                           >
                             Offer Disabled
                           </button>
@@ -426,10 +561,10 @@ export function StockPage(): JSX.Element {
                               setWasteQty(String(b.qty_remaining));
                               setWasteReason("expired");
                             }}
-                            className="tactile-btn inline-flex items-center gap-1.5 bg-vermilion px-3 text-xs font-extrabold text-white"
+                            className="tactile-btn inline-flex min-h-[44px] flex-1 basis-[170px] items-center justify-center gap-1.5 bg-vermilion px-3 text-xs font-extrabold text-white"
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
-                            Log Rotted / Expired Loss
+                            <Trash2 className="h-3.5 w-3.5 shrink-0" />
+                            <span>Log Rotted / Expired Loss</span>
                           </button>
                         </div>
                       </div>
@@ -440,81 +575,108 @@ export function StockPage(): JSX.Element {
             </div>
           )}
 
-          {/* TAB 3: REORDER & SUPPLIERS */}
+          {/* 5. TAB 3: REORDER & SUPPLIERS */}
           {tab === "reorder" && (
-            <div className="flex flex-col gap-4">
-              <div className="grid gap-3 md:grid-cols-2">
+            <div className="flex min-w-0 flex-col gap-4">
+              {/* Low Stock Reorder Cards */}
+              <div className={cardGridClass}>
                 {inventory.low_stock_items.map((item) => (
-                  <TactileCard key={item.id} tone="vermilionSoft" className="p-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-base font-extrabold text-ink">{item.name}</h3>
+                  <TactileCard
+                    key={item.id}
+                    tone="vermilionSoft"
+                    className="flex min-w-0 flex-col gap-2.5 overflow-hidden p-4"
+                  >
+                    <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
+                      <h3 className="min-w-0 break-words text-base font-extrabold text-ink">
+                        {item.name}
+                      </h3>
                       <StatusTag tone="vermilion">Reorder Now</StatusTag>
                     </div>
-                    <p className="mt-2 text-xs font-bold text-neutral-700 num-mono">
-                      Remaining: {item.sellable_qty} {item.unit} (Threshold:{" "}
-                      {item.low_stock_threshold} {item.unit})
+                    <p className="break-words text-xs font-bold text-neutral-700 num-mono">
+                      Remaining: {item.sellable_qty} {item.unit} • Threshold:{" "}
+                      {item.low_stock_threshold} {item.unit}
                     </p>
+                    <div className="border-t-2 border-ink/15 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => openScanner("supplier")}
+                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border-2 border-ink bg-white px-3 text-xs font-extrabold text-ink hover:bg-turmeric"
+                      >
+                        <Plus className="h-3.5 w-3.5 shrink-0" />
+                        <span>Restock via Supplier Bill</span>
+                      </button>
+                    </div>
                   </TactileCard>
                 ))}
               </div>
 
               {/* Suppliers Directory */}
-              <TactileCard tone="white" className="p-4">
+              <TactileCard tone="white" className="min-w-0 overflow-hidden p-4">
                 <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-ink">
-                  <Truck className="h-4 w-4 text-indigoDeep" />
-                  Suppliers &amp; Wholesale Contacts ({suppliers.length})
+                  <Truck className="h-4 w-4 shrink-0 text-indigoDeep" />
+                  <span>Suppliers &amp; Wholesale Contacts ({suppliers.length})</span>
                 </h3>
-                <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+                <div className={`mt-3 ${cardGridClass}`}>
                   {suppliers.map((sup) => (
                     <div
                       key={sup.id}
-                      className="rounded-xl border-2 border-ink bg-cream p-3 text-xs"
+                      className="flex min-w-0 flex-col gap-1.5 overflow-hidden rounded-xl border-2 border-ink bg-cream p-3 text-xs"
                     >
-                      <p className="text-sm font-extrabold text-ink">{sup.name}</p>
+                      <p className="break-words text-sm font-extrabold text-ink">
+                        {sup.name}
+                      </p>
                       {sup.category && (
-                        <StatusTag tone="turmeric" className="mt-1">
-                          {sup.category}
-                        </StatusTag>
+                        <div>
+                          <StatusTag tone="turmeric">{sup.category}</StatusTag>
+                        </div>
                       )}
                       {sup.phone && (
-                        <p className="mt-1.5 flex items-center gap-1 font-bold text-neutral-700 num-mono">
-                          <Phone className="h-3.5 w-3.5" /> {sup.phone}
+                        <p className="flex min-w-0 items-center gap-1.5 break-all font-bold text-neutral-700 num-mono">
+                          <Phone className="h-3.5 w-3.5 shrink-0" />
+                          <span>{sup.phone}</span>
                         </p>
                       )}
                       {sup.notes && (
-                        <p className="mt-1 font-semibold text-neutral-600">{sup.notes}</p>
+                        <p className="break-words font-semibold text-neutral-600">
+                          {sup.notes}
+                        </p>
                       )}
                     </div>
                   ))}
                 </div>
               </TactileCard>
 
-              {/* Pending Delivery / Reorder Reminders with 1-Tap Checkoff */}
+              {/* Pending Delivery / Reorder Reminders with Dedicated Footer Action */}
               {reminders && reminders.reminders.length > 0 && (
-                <TactileCard tone="white" className="p-4">
+                <TactileCard tone="white" className="min-w-0 overflow-hidden p-4">
                   <h3 className="text-sm font-extrabold text-ink">
                     Pending Reminders ({reminders.reminders.length})
                   </h3>
-                  <div className="mt-2.5 flex flex-col gap-2">
+                  <div className="mt-3 flex flex-col gap-2.5">
                     {reminders.reminders.map((rem) => (
                       <div
                         key={rem.id}
-                        className="flex items-center justify-between gap-2 rounded-lg border-2 border-ink bg-cream px-3 py-2 text-xs font-bold"
+                        className="flex min-w-0 flex-col gap-2.5 overflow-hidden rounded-xl border-2 border-ink bg-cream p-3 text-xs font-bold"
                       >
-                        <div>
-                          <p className="font-extrabold text-ink">{rem.message}</p>
-                          <p className="text-[11px] text-neutral-600">
+                        <div className="min-w-0">
+                          <p className="break-words text-sm font-extrabold text-ink">
+                            {rem.message}
+                          </p>
+                          <p className="mt-0.5 text-[11px] font-bold text-neutral-600 num-mono">
                             {rem.reminder_type.toUpperCase()}
                             {rem.due_date ? ` • Due ${rem.due_date}` : ""}
                           </p>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => void handleResolveReminder(rem.id)}
-                          className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border-2 border-ink bg-forest px-3 text-xs font-extrabold text-white"
-                        >
-                          <Check className="h-3.5 w-3.5" /> Check Off
-                        </button>
+                        <div className="flex w-full border-t-2 border-ink/15 pt-2">
+                          <button
+                            type="button"
+                            onClick={() => void handleResolveReminder(rem.id)}
+                            className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border-2 border-ink bg-forest px-3 text-xs font-extrabold text-white"
+                          >
+                            <Check className="h-4 w-4 shrink-0" />
+                            <span>Check Off Reminder</span>
+                          </button>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -529,14 +691,14 @@ export function StockPage(): JSX.Element {
       {wastageModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4">
           <div className="w-full max-w-md rounded-2xl border-2 border-ink bg-cream p-5 shadow-tactile-lg">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-ink">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="min-w-0 break-words text-base font-extrabold text-ink">
                 Log Loss: {wastageModal.productName}
               </h3>
               <button
                 type="button"
                 onClick={() => setWastageModal(null)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border-2 border-ink bg-white"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border-2 border-ink bg-white"
               >
                 <X className="h-4 w-4" />
               </button>

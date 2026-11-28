@@ -20,7 +20,7 @@ export function BillReceiptModal(): JSX.Element | null {
     closeReceiptModal,
     triggerRefresh,
   } = useShop();
-  const { speak } = useAudioAssist();
+  const { speakIfEnabled } = useAudioAssist();
 
   const [products, setProducts] = useState<ProductIntelligence[]>([]);
   const [draftLines, setDraftLines] = useState<DraftBillLine[]>([]);
@@ -48,8 +48,9 @@ export function BillReceiptModal(): JSX.Element | null {
       const billKey = receiptModal.existingBill.bill_number;
       if (announcedBillRef.current !== billKey) {
         announcedBillRef.current = billKey;
-        speak(
-          `Kul ${receiptModal.existingBill.grand_total} rupaye ka bill bana. Print karna hai ya nahi?`
+        speakIfEnabled(
+          `Kul ${receiptModal.existingBill.grand_total} rupaye ka bill bana. Print karna hai ya nahi?`,
+          "scanner"
         );
       }
     } else {
@@ -66,7 +67,7 @@ export function BillReceiptModal(): JSX.Element | null {
         }
       });
     }
-  }, [receiptModal, speak]);
+  }, [receiptModal, speakIfEnabled]);
 
   const draftGrandTotal = useMemo(
     () =>
@@ -141,7 +142,10 @@ export function BillReceiptModal(): JSX.Element | null {
 
       setCommittedBill(preview);
       triggerRefresh(true);
-      speak(`Kul ${preview.grand_total} rupaye ka bill bana. Print karna hai ya nahi?`);
+      speakIfEnabled(
+        `Kul ${preview.grand_total} rupaye ka bill bana. Print karna hai ya nahi?`,
+        "scanner"
+      );
       return preview;
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Could not record bill.");
@@ -236,7 +240,10 @@ export function BillReceiptModal(): JSX.Element | null {
               <button
                 type="button"
                 onClick={() =>
-                  speak(`Kul ${displayTotal} rupaye ka bill bana. Print karna hai ya nahi?`)
+                  speakIfEnabled(
+                    `Kul ${displayTotal} rupaye ka bill bana. Print karna hai ya nahi?`,
+                    "manual"
+                  )
                 }
                 aria-label="Speak bill total"
                 className="inline-flex h-10 w-10 items-center justify-center rounded-lg border-2 border-ink bg-white text-ink"

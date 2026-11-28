@@ -12,6 +12,7 @@ import {
   Sparkles,
   Square,
   Trash2,
+  Volume2,
   X,
 } from "lucide-react";
 import { StatusTag } from "./StatusTag";
@@ -77,7 +78,7 @@ export function ScannerModal(): JSX.Element | null {
     triggerRefresh,
     openDraftBillReceipt,
   } = useShop();
-  const { language, speak } = useAudioAssist();
+  const { language, speakIfEnabled } = useAudioAssist();
 
   const [activeTab, setActiveTab] = useState<ScannerTab>(scannerTab);
   const [scanning, setScanning] = useState<boolean>(false);
@@ -201,8 +202,9 @@ export function ScannerModal(): JSX.Element | null {
       setPktMfg("2026-06-15");
       setPktExpiry(exp);
       setPktDaysToExpiry(daysLeft);
-      speak(
-        `Britannia Marie Gold 200 gram scan ho gaya. MRP 40 rupaye, expiry 16 December 2026, ${daysLeft} din baaki hain.`
+      speakIfEnabled(
+        `Britannia Marie Gold, MRP 40 rupaye, expiry 16 December 2026.`,
+        "scanner"
       );
     } else if (tab === "supplier") {
       setSupplierName("Shree Balaji Wholesale Traders");
@@ -241,8 +243,9 @@ export function ScannerModal(): JSX.Element | null {
           expiry_date: null,
         },
       ]);
-      speak(
-        "Shree Balaji Wholesale Traders ka 4 item bill load ho gaya. Kul amount 2300 rupaye hai."
+      speakIfEnabled(
+        "Shree Balaji Wholesale Traders, 4 items, kul 2300 rupaye.",
+        "scanner"
       );
     } else {
       setParchiCustomer("");
@@ -308,8 +311,9 @@ export function ScannerModal(): JSX.Element | null {
           note: null,
         },
       ]);
-      speak(
-        "Sample parchi ke paanchon items match ho gaye. Kul bill 234 rupaye bana."
+      speakIfEnabled(
+        "Customer parchi: 5 items match hue, kul bill 234 rupaye.",
+        "scanner"
       );
     }
   };
@@ -357,8 +361,11 @@ export function ScannerModal(): JSX.Element | null {
         setPktMfg(res.mfg_date ?? "");
         setPktExpiry(res.expiry_date ?? "");
         setPktDaysToExpiry(res.days_to_expiry ?? null);
-        speak(
-          `${res.product_name ?? "Packet"} scan ho gaya. MRP ₹${res.mrp ?? 0}. Ab purchase cost aur quantity batayein.`
+        speakIfEnabled(
+          `${res.product_name ?? "Packet"}, MRP ${res.mrp ?? 0} rupaye${
+            res.expiry_date ? `, expiry ${res.expiry_date}` : ""
+          }.`,
+          "scanner"
         );
       } else if (activeTab === "supplier") {
         const res = await api.scanSupplierBill(file);
@@ -386,8 +393,11 @@ export function ScannerModal(): JSX.Element | null {
             expiry_date: it.expiry_date,
           }))
         );
-        speak(
-          `Supplier bill mein ${res.items?.length ?? 0} items mile. Verify karke bulk restock save karein.`
+        speakIfEnabled(
+          `${res.supplier_name ?? "Supplier bill"}, ${res.items?.length ?? 0} items, kul ${
+            res.subtotal_estimate ?? 0
+          } rupaye.`,
+          "scanner"
         );
       } else {
         const res = await api.scanParchi(file);
@@ -405,8 +415,11 @@ export function ScannerModal(): JSX.Element | null {
         }
         setParchiCustomer(res.customer_name ?? "");
         setParchiItems(res.items ?? []);
-        speak(
-          `Parchi mein ${res.items?.length ?? 0} items mile. Kul anumanit bill ₹${res.draft_grand_total ?? 0} hai.`
+        speakIfEnabled(
+          `Customer parchi: ${res.items?.length ?? 0} items, kul bill ${
+            res.draft_grand_total ?? 0
+          } rupaye.`,
+          "scanner"
         );
       }
     } catch (err) {
@@ -522,7 +535,7 @@ export function ScannerModal(): JSX.Element | null {
           pktBatchLabel.trim() || `Scanned (${new Date().toISOString().slice(0, 10)})`,
       });
       triggerRefresh(true);
-      speak(`${pktName.trim()} ka naya FIFO batch stock mein jud gaya hai.`);
+      speakIfEnabled(`${pktName.trim()} ka naya FIFO batch stock mein jud gaya hai.`, "scanner");
       closeScanner();
     } catch (err) {
       setNotice(err instanceof Error ? err.message : "Could not save batch.");
@@ -546,7 +559,7 @@ export function ScannerModal(): JSX.Element | null {
         items: valid,
       });
       triggerRefresh(true);
-      speak(`${valid.length} naye FIFO batches stock mein add ho gaye.`);
+      speakIfEnabled(`${valid.length} naye FIFO batches stock mein add ho gaye.`, "scanner");
       closeScanner();
     } catch (err) {
       setNotice(err instanceof Error ? err.message : "Bulk restock failed.");
@@ -753,21 +766,41 @@ export function ScannerModal(): JSX.Element | null {
                 <h3 className="text-sm font-extrabold text-ink">
                   Packet Details &amp; Live Profit Calculator
                 </h3>
-                {pktDaysToExpiry !== null && (
-                  <StatusTag
-                    tone={
-                      pktDaysToExpiry < 0
-                        ? "vermilion"
-                        : pktDaysToExpiry <= 30
-                          ? "amber"
-                          : "forest"
-                    }
-                  >
-                    {pktDaysToExpiry < 0
-                      ? "EXPIRED"
-                      : `Expires in ${pktDaysToExpiry} days (Near Expiry)`}
-                  </StatusTag>
-                )}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {pktName.trim() && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        speakIfEnabled(
+                          `${pktName.trim()}, MRP ${pktMrp || 0} rupaye${
+                            pktExpiry ? `, expiry ${pktExpiry}` : ""
+                          }.`,
+                          "manual"
+                        )
+                      }
+                      aria-label="Hear packet scan summary"
+                      className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border-2 border-ink bg-cream px-2.5 text-xs font-extrabold text-ink hover:bg-turmeric"
+                    >
+                      <Volume2 className="h-3.5 w-3.5" />
+                      Hear
+                    </button>
+                  )}
+                  {pktDaysToExpiry !== null && (
+                    <StatusTag
+                      tone={
+                        pktDaysToExpiry < 0
+                          ? "vermilion"
+                          : pktDaysToExpiry <= 30
+                            ? "amber"
+                            : "forest"
+                      }
+                    >
+                      {pktDaysToExpiry < 0
+                        ? "EXPIRED"
+                        : `Expires in ${pktDaysToExpiry} days (Near Expiry)`}
+                    </StatusTag>
+                  )}
+                </div>
               </div>
 
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -931,25 +964,45 @@ export function ScannerModal(): JSX.Element | null {
                   Editable Bulk Restock Items ({restockRows.length}) • Total:{" "}
                   <span className="text-ink num-mono">{formatInr(supplierBillSubtotal)}</span>
                 </h3>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setRestockRows((prev) => [
-                      ...prev,
-                      {
-                        name: "",
-                        quantity: 10,
-                        unit: "packs",
-                        cost_price: 10,
-                        mrp: 12,
-                        expiry_date: null,
-                      },
-                    ])
-                  }
-                  className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border-2 border-ink bg-cream px-2.5 text-xs font-extrabold"
-                >
-                  <Plus className="h-3.5 w-3.5" /> Add Row
-                </button>
+                <div className="flex items-center gap-1.5">
+                  {restockRows.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        speakIfEnabled(
+                          `${supplierName.trim() || "Supplier bill"}, ${
+                            restockRows.length
+                          } items, kul ${supplierBillSubtotal} rupaye.`,
+                          "manual"
+                        )
+                      }
+                      aria-label="Hear supplier bill summary"
+                      className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border-2 border-ink bg-cream px-2.5 text-xs font-extrabold text-ink hover:bg-turmeric"
+                    >
+                      <Volume2 className="h-3.5 w-3.5" />
+                      Hear
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setRestockRows((prev) => [
+                        ...prev,
+                        {
+                          name: "",
+                          quantity: 10,
+                          unit: "packs",
+                          cost_price: 10,
+                          mrp: 12,
+                          expiry_date: null,
+                        },
+                      ])
+                    }
+                    className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border-2 border-ink bg-cream px-2.5 text-xs font-extrabold"
+                  >
+                    <Plus className="h-3.5 w-3.5" /> Add Row
+                  </button>
+                </div>
               </div>
 
               <div className="mt-2.5 flex flex-col gap-2">
@@ -1076,11 +1129,27 @@ export function ScannerModal(): JSX.Element | null {
                 </label>
 
                 {parchiItems.length > 0 && (
-                  <div className="rounded-xl border-2 border-ink bg-turmeric px-3.5 py-2 text-right">
-                    <p className="text-[10px] font-extrabold uppercase text-ink">Draft Total</p>
-                    <p className="text-lg font-extrabold text-ink num-mono">
-                      {formatInr(parchiGrandTotal)}
-                    </p>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        speakIfEnabled(
+                          `Customer parchi: ${parchiItems.length} items, kul bill ${parchiGrandTotal} rupaye.`,
+                          "manual"
+                        )
+                      }
+                      aria-label="Hear parchi summary"
+                      className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border-2 border-ink bg-cream px-3 text-xs font-extrabold text-ink hover:bg-turmeric"
+                    >
+                      <Volume2 className="h-4 w-4" />
+                      Hear
+                    </button>
+                    <div className="rounded-xl border-2 border-ink bg-turmeric px-3.5 py-2 text-right">
+                      <p className="text-[10px] font-extrabold uppercase text-ink">Draft Total</p>
+                      <p className="text-lg font-extrabold text-ink num-mono">
+                        {formatInr(parchiGrandTotal)}
+                      </p>
+                    </div>
                   </div>
                 )}
               </div>

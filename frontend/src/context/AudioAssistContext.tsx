@@ -11,6 +11,7 @@ import { api, type SpeechRate, type VoiceGender } from "../lib/api";
 import { getLanguageMeta } from "../lib/languages";
 
 export type SpeechSpeed = SpeechRate;
+export type SpeakSource = "ui" | "scanner" | "assistant" | "manual";
 
 export interface StepLearnItem {
   title: string;
@@ -36,6 +37,9 @@ interface StoredAudioPrefs {
   language: string;
   voiceGender: VoiceGender;
   speechSpeed: SpeechSpeed;
+  bolkarBataoEnabled: boolean;
+  scannerVoiceEnabled: boolean;
+  voiceOutputEnabled: boolean;
 }
 
 const STORAGE_KEY = "dukaanawaaz_audio_prefs_v1";
@@ -45,10 +49,12 @@ function loadStoredPrefs(): StoredAudioPrefs {
     language: "hi-IN",
     voiceGender: "female",
     speechSpeed: "normal",
+    bolkarBataoEnabled: false,
+    scannerVoiceEnabled: true,
+    voiceOutputEnabled: true,
   };
   if (typeof window === "undefined") return defaults;
   try {
-    // Clear any legacy standalone keys if previously set
     window.localStorage.removeItem("voiceEngine");
     window.localStorage.removeItem("browserVoiceName");
 
@@ -62,8 +68,19 @@ function loadStoredPrefs(): StoredAudioPrefs {
           : defaults.language,
       voiceGender: parsed.voiceGender === "male" ? "male" : "female",
       speechSpeed: parsed.speechSpeed === "slow" ? "slow" : "normal",
+      bolkarBataoEnabled:
+        typeof parsed.bolkarBataoEnabled === "boolean"
+          ? parsed.bolkarBataoEnabled
+          : defaults.bolkarBataoEnabled,
+      scannerVoiceEnabled:
+        typeof parsed.scannerVoiceEnabled === "boolean"
+          ? parsed.scannerVoiceEnabled
+          : defaults.scannerVoiceEnabled,
+      voiceOutputEnabled:
+        typeof parsed.voiceOutputEnabled === "boolean"
+          ? parsed.voiceOutputEnabled
+          : defaults.voiceOutputEnabled,
     };
-    // Strip legacy properties (e.g. voiceEngine, browserVoiceName) immediately
     if ("voiceEngine" in parsed || "browserVoiceName" in parsed) {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned));
     }
@@ -82,6 +99,10 @@ export interface SpeakOverrides {
 interface AudioAssistContextValue {
   bolkarBataoEnabled: boolean;
   setBolkarBataoEnabled: (enabled: boolean) => void;
+  scannerVoiceEnabled: boolean;
+  setScannerVoiceEnabled: (enabled: boolean) => void;
+  voiceOutputEnabled: boolean;
+  setVoiceOutputEnabled: (enabled: boolean) => void;
   muted: boolean;
   toggleMute: () => void;
   speechSpeed: SpeechSpeed;
@@ -95,6 +116,11 @@ interface AudioAssistContextValue {
   offlineToast: string | null;
   isSpeaking: boolean;
   speak: (text: string, overrideLangOrOpts?: string | SpeakOverrides) => void;
+  speakIfEnabled: (
+    text: string,
+    source: SpeakSource,
+    overrideLangOrOpts?: string | SpeakOverrides
+  ) => void;
   testVoice: (overrides?: SpeakOverrides) => void;
   stopSpeaking: () => void;
   armOrTrigger: (id: string, spokenLabel: string, onAction: () => void) => void;
@@ -113,8 +139,15 @@ const AudioAssistContext = createContext<AudioAssistContextValue | null>(null);
 export function AudioAssistProvider({ children }: { children: React.ReactNode }): JSX.Element {
   const initialPrefs = useMemo(() => loadStoredPrefs(), []);
 
-  const [bolkarBataoEnabled, setBolkarBataoEnabled] = useState<boolean>(false);
-  const [muted, setMuted] = useState<boolean>(false);
+  const [bolkarBataoEnabled, setBolkarBataoEnabled] = useState<boolean>(
+    initialPrefs.bolkarBataoEnabled
+  );
+  const [scannerVoiceEnabled, setScannerVoiceEnabled] = useState<boolean>(
+    initialPrefs.scannerVoiceEnabled
+  );
+  const [voiceOutputEnabled, setVoiceOutputEnabledState] = useState<boolean>(
+    initialPrefs.voiceOutputEnabled
+  );
   const [speechSpeed, setSpeechSpeed] = useState<SpeechSpeed>(initialPrefs.speechSpeed);
   const [language, setLanguage] = useState<string>(initialPrefs.language);
   const [voiceGender, setVoiceGender] = useState<VoiceGender>(initialPrefs.voiceGender);
@@ -135,20 +168,32 @@ export function AudioAssistProvider({ children }: { children: React.ReactNode })
   const audioUrlRef = useRef<string | null>(null);
   const ttsAbortRef = useRef<AbortController | null>(null);
 
-  // Persist clean audio preferences in localStorage
+  const muted = !voiceOutputEnabled;
+
+  // Persist all granular voice settings in localStorage
   useEffect(() => {
     if (typeof window === "undefined") return;
     const payload: StoredAudioPrefs = {
       language,
       voiceGender,
       speechSpeed,
+      bolkarBataoEnabled,
+      scannerVoiceEnabled,
+      voiceOutputEnabled,
     };
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {
       // ignore storage quota errors
     }
-  }, [language, voiceGender, speechSpeed]);
+  }, [
+    language,
+    voiceGender,
+    speechSpeed,
+    bolkarBataoEnabled,
+    scannerVoiceEnabled,
+    voiceOutputEnabled,
+  ]);
 
   const cleanupAudioElement = useCallback(() => {
     if (ttsAbortRef.current) {
@@ -195,11 +240,30 @@ export function AudioAssistProvider({ children }: { children: React.ReactNode })
     setSpeakingText(null);
   }, [cleanupAudioElement]);
 
-  const speak = useCallback(
-    (text: string, overrideLangOrOpts?: string | SpeakOverrides) => {
-      const clean = text.trim();
-      if (!clean) return;
+  const setVoiceOutputEnabled = useCallback(
+    (enabled: boolean) => {
+      setVoiceOutputEnabledState(enabled);
+      if (!enabled) {
+        stopSpeaking();
+      }
+    },
+    [stopSpeaking]
+  );
 
+  const toggleMute = useCallback(() => {
+    setVoiceOutputEnabledState((prev) => {
+      const next = !prev;
+      if (!next) {
+        cleanupAudioElement();
+        setIsSpeaking(false);
+        setSpeakingText(null);
+      }
+      return next;
+    });
+  }, [cleanupAudioElement]);
+
+  const playBackendTts = useCallback(
+    (clean: string, overrideLangOrOpts?: string | SpeakOverrides) => {
       const opts: SpeakOverrides =
         typeof overrideLangOrOpts === "string"
           ? { language: overrideLangOrOpts }
@@ -209,7 +273,6 @@ export function AudioAssistProvider({ children }: { children: React.ReactNode })
       const resolvedGender = opts.gender ?? voiceGender;
       const resolvedSpeed = opts.speed ?? speechSpeed;
 
-      // Cancel any prior audio or request cleanly
       cleanupAudioElement();
       if (subtitleTimerRef.current !== null) {
         window.clearTimeout(subtitleTimerRef.current);
@@ -218,13 +281,6 @@ export function AudioAssistProvider({ children }: { children: React.ReactNode })
 
       setSpeakingText(clean);
 
-      if (muted) {
-        setIsSpeaking(false);
-        subtitleTimerRef.current = window.setTimeout(() => setSpeakingText(null), 3500);
-        return;
-      }
-
-      // Exclusively use backend POST /api/tts (edge-tts primary + gTTS backup)
       const controller = new AbortController();
       ttsAbortRef.current = controller;
       setIsSpeaking(true);
@@ -273,16 +329,54 @@ export function AudioAssistProvider({ children }: { children: React.ReactNode })
           showOfflineNotice();
         });
     },
-    [cleanupAudioElement, language, muted, showOfflineNotice, speechSpeed, voiceGender]
+    [cleanupAudioElement, language, showOfflineNotice, speechSpeed, voiceGender]
+  );
+
+  const speakIfEnabled = useCallback(
+    (
+      text: string,
+      source: SpeakSource,
+      overrideLangOrOpts?: string | SpeakOverrides
+    ) => {
+      const clean = text.trim();
+      if (!clean) return;
+
+      // Explicit manual Hear / Test Voice always plays via POST /api/tts
+      if (source === "manual") {
+        playBackendTts(clean, overrideLangOrOpts);
+        return;
+      }
+
+      // Master Quiet Mode suppresses all automatic speech cleanly
+      if (!voiceOutputEnabled) {
+        stopSpeaking();
+        return;
+      }
+
+      // Granular Scanner Voice Readout toggle
+      if (source === "scanner" && !scannerVoiceEnabled) {
+        return;
+      }
+
+      playBackendTts(clean, overrideLangOrOpts);
+    },
+    [playBackendTts, scannerVoiceEnabled, stopSpeaking, voiceOutputEnabled]
+  );
+
+  const speak = useCallback(
+    (text: string, overrideLangOrOpts?: string | SpeakOverrides) => {
+      speakIfEnabled(text, "assistant", overrideLangOrOpts);
+    },
+    [speakIfEnabled]
   );
 
   const testVoice = useCallback(
     (overrides?: SpeakOverrides) => {
       const targetLang = overrides?.language ?? language;
       const meta = getLanguageMeta(targetLang);
-      speak(meta.sampleSentence, overrides);
+      speakIfEnabled(meta.sampleSentence, "manual", overrides);
     },
-    [language, speak]
+    [language, speakIfEnabled]
   );
 
   const armOrTrigger = useCallback(
@@ -301,25 +395,14 @@ export function AudioAssistProvider({ children }: { children: React.ReactNode })
 
       clearArmed();
       setArmedId(id);
-      speak(`${spokenLabel}. Kholne ke liye dubara dabayein.`);
+      speakIfEnabled(`${spokenLabel}. Kholne ke liye dubara dabayein.`, "ui");
       armTimerRef.current = window.setTimeout(() => {
         setArmedId(null);
         armTimerRef.current = null;
       }, 4000);
     },
-    [armedId, bolkarBataoEnabled, clearArmed, speak, stopSpeaking]
+    [armedId, bolkarBataoEnabled, clearArmed, speakIfEnabled, stopSpeaking]
   );
-
-  const toggleMute = useCallback(() => {
-    setMuted((prev) => {
-      const next = !prev;
-      if (next) {
-        cleanupAudioElement();
-        setIsSpeaking(false);
-      }
-      return next;
-    });
-  }, [cleanupAudioElement]);
 
   const advanceStepLearn = useCallback(() => {
     setStepLearnIndex((prev) => {
@@ -354,6 +437,10 @@ export function AudioAssistProvider({ children }: { children: React.ReactNode })
     () => ({
       bolkarBataoEnabled,
       setBolkarBataoEnabled,
+      scannerVoiceEnabled,
+      setScannerVoiceEnabled,
+      voiceOutputEnabled,
+      setVoiceOutputEnabled,
       muted,
       toggleMute,
       speechSpeed,
@@ -367,6 +454,7 @@ export function AudioAssistProvider({ children }: { children: React.ReactNode })
       offlineToast,
       isSpeaking,
       speak,
+      speakIfEnabled,
       testVoice,
       stopSpeaking,
       armOrTrigger,
@@ -381,6 +469,9 @@ export function AudioAssistProvider({ children }: { children: React.ReactNode })
     }),
     [
       bolkarBataoEnabled,
+      scannerVoiceEnabled,
+      voiceOutputEnabled,
+      setVoiceOutputEnabled,
       muted,
       toggleMute,
       speechSpeed,
@@ -391,6 +482,7 @@ export function AudioAssistProvider({ children }: { children: React.ReactNode })
       offlineToast,
       isSpeaking,
       speak,
+      speakIfEnabled,
       testVoice,
       stopSpeaking,
       armOrTrigger,

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { RotateCcw, Shield, Sparkles, Volume2 } from "lucide-react";
+import { Camera, RotateCcw, Shield, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { StatusTag } from "../components/StatusTag";
 import { TactileCard } from "../components/TactileCard";
 import { VoiceSettingsPanel } from "../components/VoiceSettingsPanel";
@@ -13,10 +13,14 @@ export function SettingsPage(): JSX.Element {
   const navigate = useNavigate();
   const { shop, updateAccessibility, reloadShopAndStatus } = useShop();
   const {
+    voiceOutputEnabled,
+    setVoiceOutputEnabled,
+    scannerVoiceEnabled,
+    setScannerVoiceEnabled,
     bolkarBataoEnabled,
     setBolkarBataoEnabled,
     restartStepLearn,
-    speak,
+    speakIfEnabled,
   } = useAudioAssist();
 
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
@@ -38,10 +42,29 @@ export function SettingsPage(): JSX.Element {
     };
   }, []);
 
+  const handleToggleMasterVoice = () => {
+    const next = !voiceOutputEnabled;
+    setVoiceOutputEnabled(next);
+    if (next) {
+      speakIfEnabled("App voice chalu ho gayi hai.", "manual");
+    }
+  };
+
+  const handleToggleScannerVoice = () => {
+    const next = !scannerVoiceEnabled;
+    setScannerVoiceEnabled(next);
+    if (next && voiceOutputEnabled) {
+      speakIfEnabled("Scanner voice readout chalu ho gaya hai.", "ui");
+    }
+  };
+
   const handleToggleBolkar = async () => {
     const next = !bolkarBataoEnabled;
     setBolkarBataoEnabled(next);
-    speak(next ? "Bolkar Batao mode chalu ho gaya." : "Seedha mode chalu ho gaya.");
+    speakIfEnabled(
+      next ? "Bolkar Batao mode chalu ho gaya." : "Seedha mode chalu ho gaya.",
+      "ui"
+    );
     try {
       await updateAccessibility({ bolkar_batao_enabled: next });
     } catch {
@@ -70,6 +93,22 @@ export function SettingsPage(): JSX.Element {
     id: "settings-open-onboarding",
     spokenLabel: "Onboarding aur Business Combo Wizard kholein",
     onAction: () => navigate("/onboarding"),
+  });
+
+  const masterVoiceTap = useTapToSpeak({
+    id: "settings-toggle-master-voice",
+    spokenLabel: voiceOutputEnabled
+      ? "Master App Voice band karein — Quiet mode chalu karein"
+      : "Master App Voice chalu karein",
+    onAction: handleToggleMasterVoice,
+  });
+
+  const scannerVoiceTap = useTapToSpeak({
+    id: "settings-toggle-scanner-voice",
+    spokenLabel: scannerVoiceEnabled
+      ? "Scanner Voice Readout band karein"
+      : "Scanner Voice Readout chalu karein",
+    onAction: handleToggleScannerVoice,
   });
 
   const bolkarTap = useTapToSpeak({
@@ -109,47 +148,119 @@ export function SettingsPage(): JSX.Element {
         </button>
       </div>
 
-      {/* Full Pan-India Language, Male/Female Voice, Engine & Speed Switcher */}
-      <VoiceSettingsPanel idPrefix="settings" syncToBackend />
-
-      {/* Accessibility Controls */}
-      <TactileCard tone="white" className="flex flex-col gap-3.5 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* Grouped Tactile Ledger "Voice & Quiet Controls" */}
+      <TactileCard tone="white" className="flex flex-col gap-3.5 p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
+            <h3 className="text-base font-extrabold text-ink">
+              Voice &amp; Quiet Controls
+            </h3>
+            <p className="text-xs font-medium text-neutral-600">
+              Control spoken readouts independently without disabling microphone input.
+            </p>
+          </div>
+          <StatusTag tone={voiceOutputEnabled ? "forest" : "amber"}>
+            {voiceOutputEnabled ? "Voice Active" : "Quiet Mode"}
+          </StatusTag>
+        </div>
+
+        {/* 1. Master App Voice */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-ink/15 pt-3">
+          <div className="min-w-0 flex-1">
             <p className="flex items-center gap-1.5 text-sm font-extrabold text-ink">
-              <Volume2 className="h-4 w-4 text-indigoDeep" />
-              Bolkar Batao Mode (Tap 1 = Speak, Tap 2 = Open)
+              {voiceOutputEnabled ? (
+                <Volume2 className="h-4 w-4 shrink-0 text-forest" />
+              ) : (
+                <VolumeX className="h-4 w-4 shrink-0 text-vermilion" />
+              )}
+              Master App Voice (All Spoken Output)
             </p>
             <p className="text-xs text-neutral-600">
-              Primary Vermilion Mic FAB stays 1-tap always.
+              Turn off for silent counter use; mic input still works
             </p>
           </div>
           <button
             type="button"
+            role="switch"
+            aria-checked={voiceOutputEnabled}
+            onClick={masterVoiceTap.onClick}
+            aria-label={masterVoiceTap.ariaLabel}
+            className={`tactile-btn min-h-[48px] min-w-[84px] px-5 text-xs font-extrabold ${
+              voiceOutputEnabled ? "bg-forest text-white" : "bg-red-50 text-vermilion"
+            } ${masterVoiceTap.armedClassName}`}
+          >
+            {voiceOutputEnabled ? "ON" : "OFF"}
+          </button>
+        </div>
+
+        {/* 2. Scanner Voice Readout */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-ink/15 pt-3">
+          <div className="min-w-0 flex-1">
+            <p className="flex items-center gap-1.5 text-sm font-extrabold text-ink">
+              <Camera className="h-4 w-4 shrink-0 text-indigoDeep" />
+              Scanner Voice Readout (CV Packet / Bill / Parchi)
+            </p>
+            <p className="text-xs text-neutral-600">
+              Auto-announce product name, MRP, expiry &amp; bill total after scanning
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={scannerVoiceEnabled}
+            onClick={scannerVoiceTap.onClick}
+            aria-label={scannerVoiceTap.ariaLabel}
+            className={`tactile-btn min-h-[48px] min-w-[84px] px-5 text-xs font-extrabold ${
+              scannerVoiceEnabled ? "bg-indigoDeep text-white" : "bg-cream text-ink"
+            } ${scannerVoiceTap.armedClassName}`}
+          >
+            {scannerVoiceEnabled ? "ON" : "OFF"}
+          </button>
+        </div>
+
+        {/* 3. Bolkar Batao (Tap-to-Hear UI Buttons) */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-ink/15 pt-3">
+          <div className="min-w-0 flex-1">
+            <p className="flex items-center gap-1.5 text-sm font-extrabold text-ink">
+              <Volume2 className="h-4 w-4 shrink-0 text-indigoDeep" />
+              Bolkar Batao (Tap-to-Hear UI Buttons)
+            </p>
+            <p className="text-xs text-neutral-600">
+              Turn off once comfortable with the app for faster 1-tap navigation
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={bolkarBataoEnabled}
             onClick={bolkarTap.onClick}
             aria-label={bolkarTap.ariaLabel}
-            className={`tactile-btn px-5 text-xs font-extrabold ${
+            className={`tactile-btn min-h-[48px] min-w-[84px] px-5 text-xs font-extrabold ${
               bolkarBataoEnabled ? "bg-indigoDeep text-white" : "bg-cream text-ink"
             } ${bolkarTap.armedClassName}`}
           >
             {bolkarBataoEnabled ? "ON" : "OFF"}
           </button>
         </div>
+      </TactileCard>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-ink/15 pt-3">
-          <div>
-            <p className="text-sm font-extrabold text-ink">Step-Learn Coach</p>
-            <p className="text-xs text-neutral-600">Restart the 3-step interactive helper bar</p>
-          </div>
-          <button
-            type="button"
-            onClick={stepLearnTap.onClick}
-            aria-label={stepLearnTap.ariaLabel}
-            className={`tactile-btn bg-white px-4 text-xs font-extrabold text-ink ${stepLearnTap.armedClassName}`}
-          >
-            Restart Step-Learn
-          </button>
+      {/* Language, Voice Gender (Male / Female), Speech Speed & Test Voice */}
+      <VoiceSettingsPanel idPrefix="settings" syncToBackend />
+
+      {/* Step-Learn Coach */}
+      <TactileCard tone="white" className="flex flex-wrap items-center justify-between gap-3 p-4">
+        <div>
+          <p className="text-sm font-extrabold text-ink">Step-Learn Coach</p>
+          <p className="text-xs text-neutral-600">Restart the 3-step interactive helper bar</p>
         </div>
+        <button
+          type="button"
+          onClick={stepLearnTap.onClick}
+          aria-label={stepLearnTap.ariaLabel}
+          className={`tactile-btn bg-white px-4 text-xs font-extrabold text-ink ${stepLearnTap.armedClassName}`}
+        >
+          Restart Step-Learn
+        </button>
       </TactileCard>
 
       {/* PIN-Protected Demo Reset */}

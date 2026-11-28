@@ -40,8 +40,10 @@ interface ContactPickerNavigator {
 }
 
 export function KhataPage(): JSX.Element {
-  const { refreshTick, triggerRefresh } = useShop();
+  const { refreshTick, triggerRefresh, previewMode } = useShop();
   const { speak } = useAudioAssist();
+
+  const isCompactFrame = previewMode === "mobile";
 
   const [tab, setTab] = useState<KhataTab>("udhaar");
   const [ledgerPeriod, setLedgerPeriod] = useState<PnLPeriod | "all">("all");
@@ -169,15 +171,22 @@ export function KhataPage(): JSX.Element {
     }
   };
 
-  const handleLinkContactClick = async (customerId: number, customerName: string, currentPhone: string | null) => {
-    // Use Web Contact Picker API when supported on mobile browsers
+  const handleLinkContactClick = async (
+    customerId: number,
+    customerName: string,
+    currentPhone: string | null
+  ) => {
     const nav = navigator as unknown as ContactPickerNavigator;
     if (nav.contacts && typeof nav.contacts.select === "function") {
       try {
         const picked = await nav.contacts.select(["name", "tel"], { multiple: false });
         const tel = picked?.[0]?.tel?.[0];
         if (tel) {
-          await api.saveContact({ customer_id: customerId, customer_name: customerName, phone: tel });
+          await api.saveContact({
+            customer_id: customerId,
+            customer_name: customerName,
+            phone: tel,
+          });
           triggerRefresh(false);
           speak(`${customerName} ka phone number save ho gaya.`);
           return;
@@ -283,10 +292,11 @@ export function KhataPage(): JSX.Element {
   });
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex min-w-0 flex-col gap-4 overflow-x-hidden">
+      {/* Header + Tab Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-extrabold tracking-tight text-ink">
+        <div className="min-w-0">
+          <h2 className="break-words text-xl font-extrabold tracking-tight text-ink">
             Khata, Relative Udhaar &amp; Ledger
           </h2>
           <p className="text-xs font-semibold text-neutral-600">
@@ -294,12 +304,12 @@ export function KhataPage(): JSX.Element {
           </p>
         </div>
 
-        <div className="inline-flex rounded-xl border-2 border-ink bg-white p-1 shadow-tactile-sm">
+        <div className="inline-flex max-w-full flex-wrap rounded-xl border-2 border-ink bg-white p-1 shadow-tactile-sm">
           <button
             type="button"
             onClick={udhaarTabTap.onClick}
             aria-label={udhaarTabTap.ariaLabel}
-            className={`min-h-[40px] rounded-lg px-3.5 text-xs font-extrabold ${
+            className={`min-h-[40px] rounded-lg px-3 text-xs font-extrabold ${
               tab === "udhaar" ? "border-2 border-ink bg-turmeric text-ink" : "text-neutral-700"
             } ${udhaarTabTap.armedClassName}`}
           >
@@ -309,7 +319,7 @@ export function KhataPage(): JSX.Element {
             type="button"
             onClick={ledgerTabTap.onClick}
             aria-label={ledgerTabTap.ariaLabel}
-            className={`min-h-[40px] rounded-lg px-3.5 text-xs font-extrabold ${
+            className={`min-h-[40px] rounded-lg px-3 text-xs font-extrabold ${
               tab === "ledger" ? "border-2 border-ink bg-turmeric text-ink" : "text-neutral-700"
             } ${ledgerTabTap.armedClassName}`}
           >
@@ -331,9 +341,12 @@ export function KhataPage(): JSX.Element {
       ) : tab === "udhaar" && khata ? (
         <>
           {/* Summary + Add Udhaar CTA */}
-          <TactileCard tone="vermilionSoft" className="flex flex-wrap items-center justify-between gap-3 p-4">
-            <div>
-              <p className="text-xs font-extrabold uppercase tracking-wider text-neutral-700">
+          <TactileCard
+            tone="vermilionSoft"
+            className="flex flex-wrap items-center justify-between gap-3 p-4"
+          >
+            <div className="min-w-0 flex-1">
+              <p className="break-words text-xs font-extrabold uppercase tracking-wider text-neutral-700">
                 Shop Total Receivable (Zero Double-Counting)
               </p>
               <p className="mt-1 text-3xl font-extrabold text-vermilion num-mono">
@@ -341,8 +354,10 @@ export function KhataPage(): JSX.Element {
               </p>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 <StatusTag tone="ink">
-                  <Users className="h-3.5 w-3.5" />
-                  {khata.total_households} Households • {khata.total_customers} Members
+                  <Users className="h-3.5 w-3.5 shrink-0" />
+                  <span>
+                    {khata.total_households} Households • {khata.total_customers} Members
+                  </span>
                 </StatusTag>
               </div>
             </div>
@@ -351,7 +366,7 @@ export function KhataPage(): JSX.Element {
               type="button"
               onClick={addUdhaarTap.onClick}
               aria-label={addUdhaarTap.ariaLabel}
-              className={`tactile-btn inline-flex items-center gap-1.5 bg-vermilion px-4 text-xs font-extrabold text-white ${addUdhaarTap.armedClassName}`}
+              className={`tactile-btn inline-flex shrink-0 items-center gap-1.5 bg-vermilion px-4 text-xs font-extrabold text-white ${addUdhaarTap.armedClassName}`}
             >
               <Plus className="h-4 w-4" />
               + Add Udhaar
@@ -362,17 +377,17 @@ export function KhataPage(): JSX.Element {
           {reminders && reminders.reminders.length > 0 && (
             <TactileCard tone="amberSoft" className="p-4">
               <h3 className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-ink">
-                <Bell className="h-4 w-4 text-vermilion" />
+                <Bell className="h-4 w-4 shrink-0 text-vermilion" />
                 Active Udhaar Reminders ({reminders.reminders.length})
               </h3>
               <div className="mt-2.5 flex flex-col gap-2">
                 {reminders.reminders.map((rem) => (
                   <div
                     key={rem.id}
-                    className="flex items-center justify-between gap-2 rounded-lg border-2 border-ink bg-white px-3 py-2 text-xs font-bold"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-ink bg-white px-3 py-2 text-xs font-bold"
                   >
-                    <div>
-                      <p className="font-extrabold text-ink">{rem.message}</p>
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words font-extrabold text-ink">{rem.message}</p>
                       {rem.due_date && (
                         <p className="text-[11px] text-neutral-600 num-mono">
                           Due: {rem.due_date}
@@ -382,7 +397,7 @@ export function KhataPage(): JSX.Element {
                     <button
                       type="button"
                       onClick={() => void handleResolveReminder(rem.id)}
-                      className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border-2 border-ink bg-forest px-2.5 text-[11px] font-extrabold text-white"
+                      className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border-2 border-ink bg-forest px-2.5 text-[11px] font-extrabold text-white"
                     >
                       <Check className="h-3.5 w-3.5" /> Done
                     </button>
@@ -392,39 +407,64 @@ export function KhataPage(): JSX.Element {
             </TactileCard>
           )}
 
-          {/* Expandable Household / Relative Cards */}
-          <div className="grid gap-3 md:grid-cols-2">
+          {/* Expandable Household / Relative Cards — Respects both real mobile AND Desktop Mobile Preview */}
+          <div
+            className={
+              isCompactFrame
+                ? "grid grid-cols-1 gap-3"
+                : "grid grid-cols-1 gap-3 md:grid-cols-2"
+            }
+          >
             {khata.households.map((hh: HouseholdView) => {
               const pid = hh.primary_customer.customer_id;
               const expanded = Boolean(expandedHouseholdIds[pid]);
               return (
-                <TactileCard key={pid} tone="white" className="p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h3 className="text-base font-extrabold text-ink">
+                <TactileCard
+                  key={pid}
+                  tone="white"
+                  className="flex min-w-0 flex-col gap-3 p-4"
+                >
+                  {/* Customer Header (clean vertical stack, never collides with Household Total) */}
+                  <div className="flex min-w-0 flex-col gap-1">
+                    <div className="flex min-w-0 items-start justify-between gap-2">
+                      <h3 className="min-w-0 break-words text-base font-extrabold text-ink">
                         {hh.primary_customer.name}
                       </h3>
-                      <p className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-neutral-600 num-mono">
-                        <Phone className="h-3.5 w-3.5" />
-                        {hh.primary_customer.phone ?? "No phone linked"}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-[11px] font-bold uppercase text-neutral-600">
-                        Household Total
-                      </p>
-                      <p
-                        className={`text-xl font-extrabold num-mono ${
-                          hh.household_total_udhaar > 0 ? "text-vermilion" : "text-forest"
-                        }`}
+                      <button
+                        type="button"
+                        onClick={() => toggleExpand(pid)}
+                        aria-label="Toggle household transactions"
+                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-2 border-ink bg-cream text-ink"
                       >
-                        {formatInr(hh.household_total_udhaar)}
-                      </p>
+                        {expanded ? (
+                          <ChevronUp className="h-4 w-4" />
+                        ) : (
+                          <ChevronDown className="h-4 w-4" />
+                        )}
+                      </button>
                     </div>
+                    <p className="flex min-w-0 items-center gap-1.5 break-all text-xs font-semibold text-neutral-600 num-mono">
+                      <Phone className="h-3.5 w-3.5 shrink-0" />
+                      <span>{hh.primary_customer.phone ?? "No phone linked"}</span>
+                    </p>
+                  </div>
+
+                  {/* Dedicated Full-Width HOUSEHOLD TOTAL Tactile Summary Bar */}
+                  <div className="flex w-full flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-ink bg-cream px-3 py-2.5">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-neutral-700">
+                      Household Total
+                    </span>
+                    <span
+                      className={`text-xl font-extrabold num-mono ${
+                        hh.household_total_udhaar > 0 ? "text-vermilion" : "text-forest"
+                      }`}
+                    >
+                      {formatInr(hh.household_total_udhaar)}
+                    </span>
                   </div>
 
                   {/* Direct vs Relative Breakdown Pills */}
-                  <div className="mt-3 flex flex-wrap gap-1.5 text-xs">
+                  <div className="flex min-w-0 flex-wrap gap-1.5 text-xs">
                     <StatusTag tone="cream">
                       Direct: {formatInr(hh.direct_udhaar)}
                     </StatusTag>
@@ -442,7 +482,7 @@ export function KhataPage(): JSX.Element {
 
                   {/* Relatives Inline Preview */}
                   {hh.relatives.length > 0 && (
-                    <div className="mt-3 rounded-lg border-2 border-ink bg-cream p-2.5">
+                    <div className="min-w-0 rounded-lg border-2 border-ink bg-cream p-2.5">
                       <p className="text-[11px] font-extrabold uppercase text-neutral-700">
                         Relatives Breakdown (Zero Double-Counting)
                       </p>
@@ -450,15 +490,15 @@ export function KhataPage(): JSX.Element {
                         {hh.relatives.map((rel) => (
                           <div
                             key={rel.customer_id}
-                            className="flex flex-wrap items-center justify-between gap-1 text-xs font-bold"
+                            className="flex min-w-0 flex-wrap items-center justify-between gap-1.5 text-xs font-bold"
                           >
-                            <span>
+                            <span className="min-w-0 break-words">
                               {rel.name}{" "}
                               <span className="rounded border border-ink bg-turmeric px-1.5 py-0.5 text-[10px]">
                                 {rel.relation_label ?? "relative"}
                               </span>
                             </span>
-                            <span className="num-mono">
+                            <span className="shrink-0 num-mono">
                               {rel.total_cash_paid > 0
                                 ? `${formatInr(rel.total_cash_paid)} cash • `
                                 : ""}
@@ -472,8 +512,8 @@ export function KhataPage(): JSX.Element {
                     </div>
                   )}
 
-                  {/* Quick Actions Row */}
-                  <div className="mt-3 flex flex-wrap gap-2">
+                  {/* Quick Actions Row — Clean Wrap at 360px–430px */}
+                  <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={() => {
@@ -484,10 +524,10 @@ export function KhataPage(): JSX.Element {
                         });
                         setUdhaarAmt(String(hh.direct_udhaar > 0 ? hh.direct_udhaar : ""));
                       }}
-                      className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1 rounded-lg border-2 border-ink bg-forest px-2.5 text-xs font-extrabold text-white"
+                      className="inline-flex min-h-[40px] flex-1 basis-[150px] items-center justify-center gap-1 rounded-lg border-2 border-ink bg-forest px-2.5 text-xs font-extrabold text-white"
                     >
-                      <IndianRupee className="h-3.5 w-3.5" />
-                      Record Repayment
+                      <IndianRupee className="h-3.5 w-3.5 shrink-0" />
+                      <span>Record Repayment</span>
                     </button>
 
                     <button
@@ -499,10 +539,10 @@ export function KhataPage(): JSX.Element {
                           hh.primary_customer.phone
                         )
                       }
-                      className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-lg border-2 border-ink bg-cream px-2.5 text-xs font-extrabold text-ink"
+                      className="inline-flex min-h-[40px] flex-1 basis-[92px] items-center justify-center gap-1 rounded-lg border-2 border-ink bg-cream px-2.5 text-xs font-extrabold text-ink"
                     >
-                      <Phone className="h-3.5 w-3.5" />
-                      Phone
+                      <Phone className="h-3.5 w-3.5 shrink-0" />
+                      <span>Phone</span>
                     </button>
 
                     <button
@@ -513,29 +553,16 @@ export function KhataPage(): JSX.Element {
                           parentName: hh.primary_customer.name,
                         })
                       }
-                      className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-lg border-2 border-ink bg-white px-2.5 text-xs font-extrabold text-ink"
+                      className="inline-flex min-h-[40px] flex-1 basis-[104px] items-center justify-center gap-1 rounded-lg border-2 border-ink bg-white px-2.5 text-xs font-extrabold text-ink"
                     >
-                      <UserPlus className="h-3.5 w-3.5" />
-                      + Relative
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => toggleExpand(pid)}
-                      aria-label="Toggle household transactions"
-                      className="inline-flex min-h-[40px] items-center justify-center rounded-lg border-2 border-ink bg-white px-2 text-ink"
-                    >
-                      {expanded ? (
-                        <ChevronUp className="h-4 w-4" />
-                      ) : (
-                        <ChevronDown className="h-4 w-4" />
-                      )}
+                      <UserPlus className="h-3.5 w-3.5 shrink-0" />
+                      <span>+ Relative</span>
                     </button>
                   </div>
 
                   {/* Expanded Household Transaction History */}
                   {expanded && (
-                    <div className="mt-3 border-t-2 border-ink/20 pt-2.5">
+                    <div className="border-t-2 border-ink/20 pt-2.5">
                       <p className="text-[11px] font-extrabold uppercase text-neutral-600">
                         Recent Household Transactions ({hh.recent_transactions.length})
                       </p>
@@ -548,19 +575,21 @@ export function KhataPage(): JSX.Element {
                           {hh.recent_transactions.slice(0, 6).map((t) => (
                             <div
                               key={t.id}
-                              className="flex items-center justify-between rounded-lg border border-ink/30 bg-cream px-2.5 py-1.5 text-[11px] font-bold"
+                              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-ink/30 bg-cream px-2.5 py-1.5 text-[11px] font-bold"
                             >
-                              <div>
-                                <span>
+                              <div className="min-w-0 flex-1">
+                                <span className="break-words">
                                   {t.customer_name}
                                   {t.relation_label ? ` [${t.relation_label}]` : ""}
                                 </span>
                                 {t.note && (
-                                  <p className="text-[10px] text-neutral-600">{t.note}</p>
+                                  <p className="break-words text-[10px] text-neutral-600">
+                                    {t.note}
+                                  </p>
                                 )}
                               </div>
                               <span
-                                className={`num-mono ${
+                                className={`shrink-0 num-mono ${
                                   t.txn_type === "payment_received"
                                     ? "text-forest"
                                     : "text-vermilion"
@@ -582,8 +611,11 @@ export function KhataPage(): JSX.Element {
         </>
       ) : (
         /* SALES & LOSS LEDGER TAB */
-        <div className="flex flex-col gap-3">
-          <TactileCard tone="white" className="flex flex-wrap items-center justify-between gap-3 p-4">
+        <div className="flex min-w-0 flex-col gap-3">
+          <TactileCard
+            tone="white"
+            className="flex flex-wrap items-center justify-between gap-3 p-4"
+          >
             <div className="flex flex-wrap items-center gap-1.5">
               {(["all", "day", "week", "month"] as const).map((p) => (
                 <button
@@ -664,12 +696,12 @@ export function KhataPage(): JSX.Element {
                       row.isLoss ? "bg-red-50" : "bg-cream"
                     }`}
                   >
-                    <div>
-                      <p className="font-extrabold text-ink">{row.title}</p>
-                      <p className="text-[11px] text-neutral-600">{row.subtitle}</p>
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words font-extrabold text-ink">{row.title}</p>
+                      <p className="break-words text-[11px] text-neutral-600">{row.subtitle}</p>
                     </div>
                     <span
-                      className={`text-sm font-extrabold num-mono ${
+                      className={`shrink-0 text-sm font-extrabold num-mono ${
                         row.isLoss ? "text-vermilion" : "text-ink"
                       }`}
                     >
@@ -727,7 +759,7 @@ export function KhataPage(): JSX.Element {
                       key={mode}
                       type="button"
                       onClick={() => setUdhaarPayMode(mode)}
-                      className={`tactile-btn uppercase text-xs font-extrabold ${
+                      className={`tactile-btn text-xs font-extrabold uppercase ${
                         udhaarPayMode === mode ? "bg-forest text-white" : "bg-white text-ink"
                       }`}
                     >

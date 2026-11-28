@@ -4,6 +4,7 @@ import {
   Camera,
   Check,
   FileSpreadsheet,
+  Image as ImageIcon,
   Mic,
   Package,
   Plus,
@@ -30,8 +31,37 @@ import {
 } from "../lib/api";
 import { PcmWavRecorder } from "../lib/audioRecorder";
 
+interface SampleAssetMeta {
+  url: string;
+  filename: string;
+  title: string;
+  subtitle: string;
+}
+
+const SAMPLE_ASSETS: Record<ScannerTab, SampleAssetMeta> = {
+  packet: {
+    url: "/samples/sample-packet.jpg",
+    filename: "sample-packet.jpg",
+    title: "Sample Packet Photo",
+    subtitle: "MRP, MFG & Expiry scan",
+  },
+  supplier: {
+    url: "/samples/sample-supplier-bill.jpg",
+    filename: "sample-supplier-bill.jpg",
+    title: "Sample Supplier Bill",
+    subtitle: "Wholesale bulk FIFO restock",
+  },
+  parchi: {
+    url: "/samples/sample-parchi.jpg",
+    filename: "sample-parchi.jpg",
+    title: "Sample Customer Parchi",
+    subtitle: "Handwritten slip → instant bill",
+  },
+};
+
 export function ScannerModal(): JSX.Element | null {
   const {
+    systemStatus,
     scannerOpen,
     scannerTab,
     closeScanner,
@@ -45,6 +75,9 @@ export function ScannerModal(): JSX.Element | null {
   const [saving, setSaving] = useState<boolean>(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [keyNotSetMsg, setKeyNotSetMsg] = useState<string | null>(null);
+  const [demoPreviewActive, setDemoPreviewActive] = useState<boolean>(false);
+  const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
+  const previewObjectUrlRef = useRef<string | null>(null);
 
   // Tab 1: Packet Scan state
   const [pktName, setPktName] = useState<string>("");
@@ -66,53 +99,179 @@ export function ScannerModal(): JSX.Element | null {
   const [parchiCustomer, setParchiCustomer] = useState<string>("");
   const [parchiItems, setParchiItems] = useState<VisionParchiItem[]>([]);
 
+  const clearPreviewObjectUrl = () => {
+    if (previewObjectUrlRef.current) {
+      URL.revokeObjectURL(previewObjectUrlRef.current);
+      previewObjectUrlRef.current = null;
+    }
+  };
+
   useEffect(() => {
     setActiveTab(scannerTab);
+    setDemoPreviewActive(false);
+    setPreviewImageUrl(null);
+    clearPreviewObjectUrl();
   }, [scannerTab, scannerOpen]);
 
   useEffect(() => {
     return () => {
       void costRecorderRef.current?.cancel();
+      clearPreviewObjectUrl();
     };
   }, []);
+
+  const switchTab = (next: ScannerTab) => {
+    setActiveTab(next);
+    setKeyNotSetMsg(null);
+    setNotice(null);
+    setDemoPreviewActive(false);
+    setPreviewImageUrl(null);
+    clearPreviewObjectUrl();
+  };
 
   const packetTabTap = useTapToSpeak({
     id: "scanner-tab-packet",
     spokenLabel: "Scan Packet — MRP aur Expiry check karein",
-    onAction: () => {
-      setActiveTab("packet");
-      setKeyNotSetMsg(null);
-      setNotice(null);
-    },
+    onAction: () => switchTab("packet"),
   });
 
   const supplierTabTap = useTapToSpeak({
     id: "scanner-tab-supplier",
     spokenLabel: "Scan Supplier Bill — Bulk restock table banayein",
-    onAction: () => {
-      setActiveTab("supplier");
-      setKeyNotSetMsg(null);
-      setNotice(null);
-    },
+    onAction: () => switchTab("supplier"),
   });
 
   const parchiTabTap = useTapToSpeak({
     id: "scanner-tab-parchi",
     spokenLabel: "Scan Customer Parchi — Instant bill banayein",
-    onAction: () => {
-      setActiveTab("parchi");
-      setKeyNotSetMsg(null);
-      setNotice(null);
-    },
+    onAction: () => switchTab("parchi"),
   });
 
-  if (!scannerOpen) return null;
+  const populateKeylessSampleData = (tab: ScannerTab) => {
+    const today = new Date();
+    const in20d = new Date(today.getTime() + 20 * 86400000).toISOString().slice(0, 10);
+    const in150d = new Date(today.getTime() + 150 * 86400000).toISOString().slice(0, 10);
 
-  const handleImageUpload = async (file: File | undefined) => {
+    setDemoPreviewActive(true);
+    setKeyNotSetMsg(null);
+    setNotice("Sample image loaded — edit any value and save live to SQLite!");
+
+    if (tab === "packet") {
+      setPktName("Amul Taaza Milk");
+      setPktUnit("pack");
+      setPktMrp("68");
+      setPktCost("59");
+      setPktQty("10");
+      setPktExpiry(in20d);
+      setPktDaysToExpiry(20);
+      speak("Sample packet load ho gaya. MRP 68 rupaye, cost 59 rupaye.");
+    } else if (tab === "supplier") {
+      setSupplierName("Mahavir Wholesale Distributors");
+      setBillDate(today.toISOString().slice(0, 10));
+      setRestockRows([
+        {
+          name: "Parle-G",
+          quantity: 20,
+          unit: "pack",
+          cost_price: 8.5,
+          mrp: 10,
+          expiry_date: in150d,
+        },
+        {
+          name: "Aashirvaad Atta",
+          quantity: 10,
+          unit: "pack",
+          cost_price: 215,
+          mrp: 255,
+          expiry_date: in150d,
+        },
+      ]);
+      speak("Sample supplier bill load ho gaya. 20 Parle-G aur 10 Aashirvaad Atta.");
+    } else {
+      setParchiCustomer("Sunita Devi");
+      setParchiItems([
+        {
+          raw_text: "1. 2 kg Aloo",
+          matched: true,
+          product_id: null,
+          product_name: "Aloo",
+          quantity: 2,
+          unit: "kg",
+          unit_price: 35,
+          line_total: 70,
+          ambiguous: false,
+          note: null,
+        },
+        {
+          raw_text: "2. 1 kg Pyaaz",
+          matched: true,
+          product_id: null,
+          product_name: "Pyaaz",
+          quantity: 1,
+          unit: "kg",
+          unit_price: 45,
+          line_total: 45,
+          ambiguous: false,
+          note: null,
+        },
+        {
+          raw_text: "3. 2 Parle-G",
+          matched: true,
+          product_id: null,
+          product_name: "Parle-G",
+          quantity: 2,
+          unit: "pack",
+          unit_price: 10,
+          line_total: 20,
+          ambiguous: false,
+          note: null,
+        },
+        {
+          raw_text: "4. 1 kg Cheeni",
+          matched: true,
+          product_id: null,
+          product_name: "Sugar (Cheeni)",
+          quantity: 1,
+          unit: "kg",
+          unit_price: 46,
+          line_total: 46,
+          ambiguous: false,
+          note: null,
+        },
+        {
+          raw_text: "5. 1 Amul Milk",
+          matched: true,
+          product_id: null,
+          product_name: "Amul Milk",
+          quantity: 1,
+          unit: "pack",
+          unit_price: 68,
+          line_total: 68,
+          ambiguous: false,
+          note: null,
+        },
+      ]);
+      speak("Sample parchi load ho gayi. Paanchon items stock se match ho gaye hain.");
+    }
+  };
+
+  const handleImageUpload = async (file: File | undefined, externalPreviewUrl?: string) => {
     if (!file) return;
+    if (externalPreviewUrl) {
+      clearPreviewObjectUrl();
+      setPreviewImageUrl(externalPreviewUrl);
+    } else {
+      clearPreviewObjectUrl();
+      const objUrl = URL.createObjectURL(file);
+      previewObjectUrlRef.current = objUrl;
+      setPreviewImageUrl(objUrl);
+    }
+
     setScanning(true);
     setNotice(null);
     setKeyNotSetMsg(null);
+    setDemoPreviewActive(false);
+
     try {
       if (activeTab === "packet") {
         const res = await api.scanPacket(file);
@@ -180,100 +339,46 @@ export function ScannerModal(): JSX.Element | null {
     }
   };
 
-  // Demo helper for laptop evaluators without a physical packet or live Gemini key
-  const handleLoadSample = () => {
-    setKeyNotSetMsg(null);
-    setNotice("Demo sample loaded — edit any value and save live to SQLite!");
-    const today = new Date();
-    const in20d = new Date(today.getTime() + 20 * 86400000).toISOString().slice(0, 10);
-    const in150d = new Date(today.getTime() + 150 * 86400000).toISOString().slice(0, 10);
+  const handleUseSampleImage = async () => {
+    const sample = SAMPLE_ASSETS[activeTab];
+    clearPreviewObjectUrl();
+    setPreviewImageUrl(sample.url);
 
-    if (activeTab === "packet") {
-      setPktName("Amul Taaza Milk");
-      setPktUnit("pack");
-      setPktMrp("68");
-      setPktCost("59");
-      setPktQty("10");
-      setPktExpiry(in20d);
-      setPktDaysToExpiry(20);
-      speak("Sample packet Amul Taaza Milk load ho gaya. MRP 68 rupaye, cost 59 rupaye.");
-    } else if (activeTab === "supplier") {
-      setSupplierName("Mahavir Wholesale Distributors");
-      setBillDate(today.toISOString().slice(0, 10));
-      setRestockRows([
-        {
-          name: "Parle-G",
-          quantity: 20,
-          unit: "pack",
-          cost_price: 8.5,
-          mrp: 10,
-          expiry_date: in150d,
-        },
-        {
-          name: "Aashirvaad Atta",
-          quantity: 10,
-          unit: "pack",
-          cost_price: 215,
-          mrp: 255,
-          expiry_date: in150d,
-        },
-      ]);
-      speak("Sample supplier bill load ho gaya. 20 Parle-G aur 10 Aashirvaad Atta.");
-    } else {
-      setParchiCustomer("Sunita Devi");
-      setParchiItems([
-        {
-          raw_text: "2 kg cheeni",
-          matched: true,
-          product_id: null,
-          product_name: "Sugar (Cheeni)",
-          quantity: 2,
-          unit: "kg",
-          unit_price: 46,
-          line_total: 92,
-          ambiguous: false,
-          note: null,
-        },
-        {
-          raw_text: "3 Parle-G",
-          matched: true,
-          product_id: null,
-          product_name: "Parle-G",
-          quantity: 3,
-          unit: "pack",
-          unit_price: 10,
-          line_total: 30,
-          ambiguous: false,
-          note: null,
-        },
-        {
-          raw_text: "2 kg aloo",
-          matched: true,
-          product_id: null,
-          product_name: "Aloo",
-          quantity: 2,
-          unit: "kg",
-          unit_price: 35,
-          line_total: 70,
-          ambiguous: false,
-          note: null,
-        },
-        {
-          raw_text: "1 special elaichi",
-          matched: false,
-          product_id: null,
-          product_name: "Kesar Elaichi Special",
-          quantity: 1,
-          unit: "pack",
-          unit_price: null,
-          line_total: 0,
-          ambiguous: true,
-          note: "Not in stock catalog — edit or remove before billing",
-        },
-      ]);
-      speak("Sample parchi load ho gayi. 3 items match hue aur 1 unclear line highlight hai.");
+    // If Gemini API key is configured, fetch the real sample JPG as a File and run live Vision OCR
+    if (systemStatus?.gemini_configured) {
+      setScanning(true);
+      setNotice(null);
+      setKeyNotSetMsg(null);
+      try {
+        const resp = await fetch(sample.url);
+        if (!resp.ok) {
+          throw new Error(`Could not load ${sample.filename}`);
+        }
+        const blob = await resp.blob();
+        const file = new File([blob], sample.filename, {
+          type: blob.type || "image/jpeg",
+        });
+        await handleImageUpload(file, sample.url);
+      } catch (err) {
+        setScanning(false);
+        setNotice(err instanceof Error ? err.message : "Failed to load sample image.");
+      }
+      return;
     }
+
+    // Zero-key mode: show real sample image + structured demo preview + clear notice pill
+    populateKeylessSampleData(activeTab);
   };
+
+  const useSampleTap = useTapToSpeak({
+    id: `scanner-use-sample-${activeTab}`,
+    spokenLabel: `Use Sample Image — ${SAMPLE_ASSETS[activeTab].title}`,
+    onAction: () => void handleUseSampleImage(),
+  });
+
+  if (!scannerOpen) return null;
+
+  const currentSample = SAMPLE_ASSETS[activeTab];
 
   // Inline Wispr Flow mic for Packet Purchase Cost & Qty
   const handleVoiceCostToggle = async () => {
@@ -397,43 +502,43 @@ export function ScannerModal(): JSX.Element | null {
   const totalEstProfit = profitPerUnit * parsedQty;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-3 sm:p-5">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-2.5 sm:p-5">
       <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border-2 border-ink bg-cream shadow-tactile-lg">
         {/* Modal Header */}
         <div className="flex items-center justify-between gap-2 border-b-2 border-ink bg-indigoDeep px-4 py-3 text-white">
           <div className="flex items-center gap-2">
-            <Camera className="h-5 w-5 text-turmeric" />
-            <h2 className="text-base font-extrabold">3-Mode AI Vision Scanner</h2>
+            <Camera className="h-5 w-5 shrink-0 text-turmeric" />
+            <h2 className="text-sm font-extrabold sm:text-base">3-Mode AI Vision Scanner</h2>
           </div>
           <button
             type="button"
             onClick={closeScanner}
             aria-label="Close scanner modal"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border-2 border-ink bg-white text-ink"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border-2 border-ink bg-white text-ink"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* 3 Mode Tabs */}
-        <div className="grid grid-cols-3 gap-2 border-b-2 border-ink bg-white p-2.5">
+        <div className="grid grid-cols-3 gap-1.5 border-b-2 border-ink bg-white p-2">
           <button
             type="button"
             onClick={packetTabTap.onClick}
             aria-label={packetTabTap.ariaLabel}
-            className={`tactile-btn flex items-center justify-center gap-1.5 px-2 text-xs font-extrabold ${
+            className={`tactile-btn flex flex-col items-center justify-center gap-0.5 px-1.5 py-1.5 text-center text-[11px] font-extrabold sm:flex-row sm:gap-1.5 sm:text-xs ${
               activeTab === "packet" ? "bg-turmeric text-ink" : "bg-cream text-ink"
             } ${packetTabTap.armedClassName}`}
           >
             <Package className="h-4 w-4 shrink-0" />
-            <span>Scan Packet</span>
+            <span>Packet</span>
           </button>
 
           <button
             type="button"
             onClick={supplierTabTap.onClick}
             aria-label={supplierTabTap.ariaLabel}
-            className={`tactile-btn flex items-center justify-center gap-1.5 px-2 text-xs font-extrabold ${
+            className={`tactile-btn flex flex-col items-center justify-center gap-0.5 px-1.5 py-1.5 text-center text-[11px] font-extrabold sm:flex-row sm:gap-1.5 sm:text-xs ${
               activeTab === "supplier" ? "bg-turmeric text-ink" : "bg-cream text-ink"
             } ${supplierTabTap.armedClassName}`}
           >
@@ -445,48 +550,98 @@ export function ScannerModal(): JSX.Element | null {
             type="button"
             onClick={parchiTabTap.onClick}
             aria-label={parchiTabTap.ariaLabel}
-            className={`tactile-btn flex items-center justify-center gap-1.5 px-2 text-xs font-extrabold ${
+            className={`tactile-btn flex flex-col items-center justify-center gap-0.5 px-1.5 py-1.5 text-center text-[11px] font-extrabold sm:flex-row sm:gap-1.5 sm:text-xs ${
               activeTab === "parchi" ? "bg-turmeric text-ink" : "bg-cream text-ink"
             } ${parchiTabTap.armedClassName}`}
           >
             <Receipt className="h-4 w-4 shrink-0" />
-            <span>Customer Parchi</span>
+            <span>Parchi</span>
           </button>
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-4">
-          {/* Upload + Sample Demo Helper Row */}
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5">
-            <label className="tactile-btn inline-flex cursor-pointer items-center gap-2 bg-indigoDeep px-4 text-xs font-extrabold text-white">
-              <Camera className="h-4 w-4" />
-              {scanning ? "Scanning photo..." : "Take Photo / Upload Image"}
-              <input
-                type="file"
-                accept="image/*"
-                capture="environment"
-                className="hidden"
-                disabled={scanning}
-                onChange={(e) => void handleImageUpload(e.target.files?.[0])}
-              />
-            </label>
+        <div className="flex-1 overflow-y-auto p-3.5 sm:p-4">
+          {/* Upload Dropzone + Real Sample Image Thumbnail Card */}
+          <div className="mb-4 grid gap-3 sm:grid-cols-2">
+            {/* Upload / Live Preview Dropzone */}
+            <div className="flex flex-col justify-between gap-2.5 rounded-xl border-2 border-dashed border-ink bg-white p-3">
+              {previewImageUrl ? (
+                <div className="relative overflow-hidden rounded-lg border-2 border-ink bg-cream">
+                  <img
+                    src={previewImageUrl}
+                    alt="Selected scan preview"
+                    className="mx-auto max-h-40 w-full object-contain"
+                  />
+                </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center py-4 text-center">
+                  <ImageIcon className="h-7 w-7 text-indigoDeep" />
+                  <p className="mt-1 text-xs font-extrabold text-ink">
+                    Capture or Upload {currentSample.title}
+                  </p>
+                </div>
+              )}
 
-            <button
-              type="button"
-              onClick={handleLoadSample}
-              className="tactile-btn inline-flex items-center gap-1.5 bg-turmeric px-3.5 text-xs font-extrabold text-ink"
-            >
-              <Sparkles className="h-4 w-4" />
-              Try Sample {activeTab === "packet" ? "Packet" : activeTab === "supplier" ? "Bill" : "Parchi"}
-            </button>
+              <label className="tactile-btn flex w-full cursor-pointer items-center justify-center gap-2 bg-indigoDeep px-3 text-xs font-extrabold text-white">
+                <Camera className="h-4 w-4 text-turmeric" />
+                {scanning ? "Scanning photo..." : "Take Photo / Upload Image"}
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  className="hidden"
+                  disabled={scanning}
+                  onChange={(e) => void handleImageUpload(e.target.files?.[0])}
+                />
+              </label>
+            </div>
+
+            {/* Real Sample Image Preview + 1-Click Use Sample Image */}
+            <div className="flex flex-col justify-between gap-2.5 rounded-xl border-2 border-ink bg-turmeric/25 p-3 shadow-tactile-sm">
+              <div className="flex items-center gap-3">
+                <img
+                  src={currentSample.url}
+                  alt={currentSample.title}
+                  className="h-16 w-16 shrink-0 rounded-lg border-2 border-ink bg-white object-cover"
+                />
+                <div className="min-w-0">
+                  <p className="text-xs font-extrabold uppercase tracking-wide text-indigoDeep">
+                    Built-in CV Test Sample
+                  </p>
+                  <p className="truncate text-sm font-extrabold text-ink">
+                    {currentSample.title}
+                  </p>
+                  <p className="text-[11px] font-semibold text-neutral-700">
+                    {currentSample.subtitle}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                disabled={scanning}
+                onClick={useSampleTap.onClick}
+                aria-label={useSampleTap.ariaLabel}
+                className={`tactile-btn flex w-full items-center justify-center gap-1.5 bg-turmeric px-3 text-xs font-extrabold text-ink ${useSampleTap.armedClassName}`}
+              >
+                <Sparkles className="h-4 w-4" />
+                Use Sample Image
+              </button>
+            </div>
           </div>
+
+          {demoPreviewActive && (
+            <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border-2 border-ink bg-amber-100 px-3.5 py-2 text-xs font-extrabold text-ink">
+              <StatusTag tone="amber">Demo Preview — add GEMINI_API_KEY for live OCR</StatusTag>
+            </div>
+          )}
 
           {keyNotSetMsg && (
             <TactileCard tone="amberSoft" className="mb-4 p-3.5">
               <StatusTag tone="amber">API Key Not Set</StatusTag>
               <p className="mt-1.5 text-xs font-extrabold text-ink">{keyNotSetMsg}</p>
               <p className="mt-1 text-[11px] font-semibold text-neutral-700">
-                Tap “Try Sample” above or fill the fields below to test FIFO restock &amp; instant billing locally.
+                Tap “Use Sample Image” above or fill fields below to test FIFO restock &amp; printable billing locally.
               </p>
             </TactileCard>
           )}
@@ -663,7 +818,14 @@ export function ScannerModal(): JSX.Element | null {
                   onClick={() =>
                     setRestockRows((prev) => [
                       ...prev,
-                      { name: "", quantity: 10, unit: "pack", cost_price: 10, mrp: 12, expiry_date: null },
+                      {
+                        name: "",
+                        quantity: 10,
+                        unit: "pack",
+                        cost_price: 10,
+                        mrp: 12,
+                        expiry_date: null,
+                      },
                     ])
                   }
                   className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border-2 border-ink bg-cream px-2.5 text-xs font-extrabold"
@@ -675,7 +837,7 @@ export function ScannerModal(): JSX.Element | null {
               <div className="mt-2.5 flex flex-col gap-2">
                 {restockRows.length === 0 ? (
                   <p className="rounded-xl border-2 border-dashed border-ink/40 p-4 text-center text-xs font-bold text-neutral-600">
-                    Upload a supplier bill photo or tap “Try Sample Bill” to populate bulk FIFO batches.
+                    Upload a supplier bill photo or tap “Use Sample Image” above.
                   </p>
                 ) : (
                   restockRows.map((row, idx) => (
@@ -793,7 +955,7 @@ export function ScannerModal(): JSX.Element | null {
               <div className="mt-3 flex flex-col gap-2">
                 {parchiItems.length === 0 ? (
                   <p className="rounded-xl border-2 border-dashed border-ink/40 p-4 text-center text-xs font-bold text-neutral-600">
-                    Upload a handwritten customer parchi photo or tap “Try Sample Parchi”.
+                    Upload a handwritten customer parchi photo or tap “Use Sample Image” above.
                   </p>
                 ) : (
                   parchiItems.map((it, idx) => (
@@ -805,7 +967,7 @@ export function ScannerModal(): JSX.Element | null {
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-sm font-extrabold text-ink">
+                          <span className="break-words text-sm font-extrabold text-ink">
                             {it.product_name}
                           </span>
                           {it.matched ? (

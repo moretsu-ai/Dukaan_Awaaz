@@ -10,7 +10,13 @@ export default {
         vermilion: "#DC2626",
         forest: "#16A34A",
         cobalt: "#2563EB",
-        amber: "#F59E0B",
+        amber: {
+          DEFAULT: "#F59E0B",
+          50: "#FFFBEB",
+          100: "#FEF3C7",
+          200: "#FDE68A",
+          500: "#F59E0B",
+        },
         indigoDeep: "#1E3A8A",
       },
       fontFamily: {

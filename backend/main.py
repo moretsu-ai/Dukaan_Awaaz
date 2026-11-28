@@ -14,6 +14,12 @@ _REPO_ROOT = str(Path(__file__).resolve().parent.parent)
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
+from dotenv import load_dotenv
+
+_ROOT_ENV = Path(__file__).resolve().parent.parent / ".env"
+if _ROOT_ENV.is_file():
+    load_dotenv(dotenv_path=_ROOT_ENV, override=False)
+
 from fastapi import Depends, FastAPI, File, Form, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
@@ -486,6 +492,24 @@ def get_reminders(
 ):
     shop = shop_service.get_active_shop(db, shop_id=shop_id)
     return khata_service.get_udhaar_reminders(db, shop.id)
+
+
+@app.post("/api/khata/reminders/{reminder_id}/resolve")
+def resolve_reminder_route(
+    reminder_id: int,
+    shop_id: Optional[int] = None,
+    db: Session = Depends(get_db),
+):
+    shop = shop_service.get_active_shop(db, shop_id=shop_id)
+    return khata_service.resolve_reminder(db, shop.id, reminder_id=reminder_id)
+
+
+@app.get("/api/suppliers")
+def list_suppliers_route(
+    shop_id: Optional[int] = None, db: Session = Depends(get_db)
+):
+    shop = shop_service.get_active_shop(db, shop_id=shop_id)
+    return khata_service.list_suppliers(db, shop.id)
 
 
 # ---------------------------------------------------------------------------

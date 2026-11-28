@@ -90,6 +90,16 @@ body {
   animation: da-shake 280ms ease-in-out;
 }
 
+@keyframes da-kpi-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.55), 4px 4px 0 #111111; }
+  50% { box-shadow: 0 0 0 8px rgba(250, 204, 21, 0.45), 6px 6px 0 #111111; }
+  100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0), 4px 4px 0 #111111; }
+}
+
+.kpi-pulse-glow {
+  animation: da-kpi-pulse 750ms ease-in-out 2;
+}
+
 /* Subtle Ledger paper dot background for desktop canvas */
 .ledger-grid-bg {
   background-color: var(--da-canvas);

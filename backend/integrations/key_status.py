@@ -3,7 +3,15 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 from typing import Literal, Optional
+
+from dotenv import load_dotenv
+
+# Zero-key safe: load optional repository-root .env once if present, never overriding process env.
+_ROOT_ENV_PATH = Path(__file__).resolve().parents[2] / ".env"
+if _ROOT_ENV_PATH.is_file():
+    load_dotenv(dotenv_path=_ROOT_ENV_PATH, override=False)
 
 _PLACEHOLDER_PREFIXES = ("your_", "replace_", "example_", "changeme")
 _PLACEHOLDER_SUFFIXES = ("_here", "_placeholder", "_key_here")

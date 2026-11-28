@@ -8,7 +8,7 @@ from typing import Any, Optional
 from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
 
-from backend.models import Bill, CashTransaction, Customer, Reminder, UdhaarTransaction, utc_now
+from backend.models import Bill, CashTransaction, Customer, Reminder, Supplier, UdhaarTransaction, utc_now
 from backend.services.common import (
     ServiceError,
     log_audit,
@@ -593,3 +593,63 @@ def create_reminder(
         "is_resolved": rem.is_resolved,
         "created_at": rem.created_at,
     }
+
+
+def resolve_reminder(
+    db: Session,
+    shop_id: int,
+    *,
+    reminder_id: int,
+    resolved: bool = True,
+    actor: str = "owner",
+) -> dict[str, Any]:
+    """Mark a reminder resolved/unresolved with audit logging."""
+    rem = db.scalar(
+        select(Reminder).where(
+            Reminder.shop_id == shop_id, Reminder.id == reminder_id
+        )
+    )
+    if rem is None:
+        raise ServiceError(f"Reminder {reminder_id} not found.", status_code=404)
+
+    rem.is_resolved = resolved
+    log_audit(
+        db,
+        shop_id=shop_id,
+        action="resolve_reminder",
+        entity_type="reminder",
+        entity_id=rem.id,
+        details={"is_resolved": resolved, "message": rem.message},
+        actor=actor,
+    )
+    db.commit()
+    db.refresh(rem)
+    return {
+        "id": rem.id,
+        "customer_id": rem.customer_id,
+        "reminder_type": rem.reminder_type,
+        "message": rem.message,
+        "due_date": rem.due_date,
+        "is_resolved": rem.is_resolved,
+    }
+
+
+def list_suppliers(db: Session, shop_id: int) -> list[dict[str, Any]]:
+    """Return shop suppliers for Reorder & Suppliers tab."""
+    suppliers = list(
+        db.scalars(
+            select(Supplier)
+            .where(Supplier.shop_id == shop_id)
+            .order_by(Supplier.name.asc())
+        ).all()
+    )
+    return [
+        {
+            "id": s.id,
+            "name": s.name,
+            "phone": s.phone,
+            "category": s.category,
+            "notes": s.notes,
+        }
+        for s in suppliers
+    ]

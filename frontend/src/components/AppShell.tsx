@@ -13,9 +13,11 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
+import { BillReceiptModal } from "./BillReceiptModal";
 import { KeylessBanner } from "./KeylessBanner";
+import { ScannerModal } from "./ScannerModal";
 import { StepLearnBar } from "./StepLearnBar";
-import { VoiceConsoleShell } from "./VoiceConsoleShell";
+import { VoiceConsole } from "./VoiceConsole";
 import { VoiceMicButton } from "./VoiceMicButton";
 import { useAudioAssist } from "../context/AudioAssistContext";
 import { useShop } from "../context/ShopContext";
@@ -280,7 +282,7 @@ export function AppShell(): JSX.Element {
 
           {/* Pinned Right 380px Wispr Flow Voice Console */}
           <aside className="sticky top-0 h-screen border-l-2 border-ink bg-cream">
-            <VoiceConsoleShell />
+            <VoiceConsole enableSpaceHotkey />
           </aside>
         </div>
       )}
@@ -420,12 +422,16 @@ export function AppShell(): JSX.Element {
                 </button>
               </div>
               <div className="flex-1 overflow-y-auto">
-                <VoiceConsoleShell onCloseMobileSheet={() => setVoiceSheetOpen(false)} />
+                <VoiceConsole onCloseMobileSheet={() => setVoiceSheetOpen(false)} />
               </div>
             </div>
           </div>
         )}
       </div>
+
+      {/* Global 3-Mode Vision Scanner & Printable Thermal Receipt Modals */}
+      <ScannerModal />
+      <BillReceiptModal />
     </div>
   );
 }

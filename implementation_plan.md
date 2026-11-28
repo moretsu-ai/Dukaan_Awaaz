@@ -77,14 +77,14 @@
 **Goal:** Wire all screens to live FastAPI endpoints with real-time refresh, 16kHz WAV recording, Vision modals, and voice-triggered bill printing.
 
 ### Milestones
-- [ ] **4.1** Implement `frontend/src/lib/audioRecorder.ts` (Web Audio API `16000 Hz`, `16-bit`, `mono` PCM WAV encoder) and wire Voice Console (`Space` hotkey, waveform, Wispr latency badge, tool chips, confirmation gate, TTS reply, automatic `ui_action` screen navigation).
-- [ ] **4.2** Wire **`Aaj` (Dashboard & P&L):** `[ Today | Week | Month ]` switcher, Turmeric Net Profit + Galla Cash hero, Cash/UPI/Udhaar KPIs, Low-Stock / Expiring / Udhaar Due / Market Price-Check banners, and quick **"Scan Parchi / New Bill"** CTA.
-- [ ] **4.3** Wire **`Khata` (Ledger, Relative Udhaar & Contacts):** Sales/Loss Ledger + CSV/Excel export; Customer Udhaar with expandable Household/Relative cards (`Mukesh + Mohan [ladka]`), Contact Picker API + voice phone save.
-- [ ] **4.4** Wire **`Stock` (FIFO Batches, 3-Mode Scanner & Clearance Offers):**
+- [x] **4.1** Implement `frontend/src/lib/audioRecorder.ts` (Web Audio API `16000 Hz`, `16-bit`, `mono` PCM WAV encoder) and wire Voice Console (`Space` hotkey, waveform, Wispr latency badge, tool chips, confirmation gate, TTS reply, automatic `ui_action` screen navigation).
+- [x] **4.2** Wire **`Aaj` (Dashboard & P&L):** `[ Today | Week | Month ]` switcher, Turmeric Net Profit + Galla Cash hero, Cash/UPI/Udhaar KPIs, Low-Stock / Expiring / Udhaar Due / Market Price-Check banners, and quick **"Scan Parchi / New Bill"** CTA.
+- [x] **4.3** Wire **`Khata` (Ledger, Relative Udhaar & Contacts):** Sales/Loss Ledger + CSV/Excel export; Customer Udhaar with expandable Household/Relative cards (`Mukesh + Mohan [ladka]`), Contact Picker API + voice phone save.
+- [x] **4.4** Wire **`Stock` (FIFO Batches, 3-Mode Scanner & Clearance Offers):**
   - Sub-tabs: `All Stock` (showing batch split e.g. `5 old + 20 new`), `Expiring & Offers` (30-day clearance toggle + `"Use before [date]"` badge + Rotted/Expired write-off), `Reorder & Suppliers`.
   - **Unified Scanner Modal** with 3 tabs: `[ Scan Packet ]` | `[ Scan Supplier Bill (Bulk Restock) ]` | `[ Scan Customer Parchi (Instant Bill) ]`.
-- [ ] **4.5** Build **Instant Bill & Print Modal** (`BillReceiptModal.tsx`): Displays itemized receipt from Parchi scan or Voice dictation, asks *"Print karna hai ya nahi?"*, triggers `window.print()` cleanly, and records the sale in FIFO order.
-- [ ] **4.6** Wire **`Bol-Chaal` (Pan-India Translator)** and **Settings / Audit Log Drawer** (`Bolkar Batao`, `Step-Learn` restart, Business Combo manager, Audit Log, PIN-protected Demo Reset).
+- [x] **4.5** Build **Instant Bill & Print Modal** (`BillReceiptModal.tsx`): Displays itemized receipt from Parchi scan or Voice dictation, asks *"Print karna hai ya nahi?"*, triggers `window.print()` cleanly, and records the sale in FIFO order.
+- [x] **4.6** Wire **`Bol-Chaal` (Pan-India Translator)** and **Settings / Audit Log Drawer** (`Bolkar Batao`, `Step-Learn` restart, Business Combo manager, Audit Log, PIN-protected Demo Reset).
 
 ### Verification Checkpoints
 - All 12 core flows pass end-to-end (with API keys enabled) AND manual UI/keyless fallback flows pass cleanly (with API keys unset).

@@ -431,6 +431,93 @@ export interface KhataCustomersResponse {
   households: HouseholdView[];
 }
 
+export interface ReminderItem {
+  id: number;
+  customer_id: number | null;
+  reminder_type: string;
+  message: string;
+  due_date: string | null;
+  is_resolved: boolean;
+}
+
+export interface UdhaarRemindersResponse {
+  total_receivable: number;
+  due_customers_count: number;
+  due_customers: DueCustomerSummary[];
+  reminders: ReminderItem[];
+}
+
+export interface SupplierItem {
+  id: number;
+  name: string;
+  phone: string | null;
+  category: string | null;
+  notes: string | null;
+}
+
+export interface AddBatchPayload {
+  product_id?: number;
+  product_name?: string;
+  hindi_aliases?: string;
+  unit?: string;
+  default_selling_price?: number;
+  low_stock_threshold?: number;
+  batch_label?: string;
+  quantity: number;
+  cost_price: number;
+  mrp?: number;
+  expiry_date?: string | null;
+}
+
+export interface BulkRestockItemPayload {
+  name: string;
+  quantity: number;
+  unit: string;
+  cost_price: number;
+  mrp?: number | null;
+  selling_price?: number | null;
+  expiry_date?: string | null;
+  batch_label?: string | null;
+}
+
+export interface BulkRestockPayload {
+  supplier_name?: string | null;
+  bill_date?: string | null;
+  items: BulkRestockItemPayload[];
+}
+
+export interface WastagePayload {
+  product_id?: number;
+  product_name?: string;
+  quantity: number;
+  reason?: string;
+  note?: string;
+  batch_id?: number;
+}
+
+export interface RecordUdhaarPayload {
+  customer_id?: number;
+  customer_name?: string;
+  amount: number;
+  txn_type: "credit_given" | "payment_received";
+  payment_mode?: "cash" | "upi" | "credit";
+  note?: string;
+}
+
+export interface LinkRelativePayload {
+  parent_customer_id?: number;
+  parent_name?: string;
+  relative_name: string;
+  relation_label: string;
+  phone?: string;
+}
+
+export interface SaveContactPayload {
+  customer_id?: number;
+  customer_name?: string;
+  phone: string;
+}
+
 // ---------------------------------------------------------------------------
 // Phase 2 Voice, Vision, Translate & Market Types
 // ---------------------------------------------------------------------------
@@ -705,6 +792,35 @@ export const api = {
   getInventory: (): Promise<InventoryIntelligence> =>
     requestJson<InventoryIntelligence>("/api/inventory"),
 
+  addProductBatch: (payload: AddBatchPayload): Promise<Record<string, unknown>> =>
+    requestJson<Record<string, unknown>>("/api/inventory/batches", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }),
+
+  bulkRestock: (payload: BulkRestockPayload): Promise<Record<string, unknown>> =>
+    requestJson<Record<string, unknown>>("/api/inventory/bulk-restock", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }),
+
+  recordWastage: (payload: WastagePayload): Promise<{
+    product_id: number;
+    product_name: string;
+    unit: string;
+    total_quantity: number;
+    total_loss_amount: number;
+    reason: string;
+    wastage_logs: WastageRecord[];
+  }> =>
+    requestJson("/api/inventory/wastage", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }),
+
   setClearanceOffer: (
     productId: number,
     discountPct: number,
@@ -726,6 +842,38 @@ export const api = {
 
   getHouseholdView: (customerId: number): Promise<HouseholdView> =>
     requestJson<HouseholdView>(`/api/khata/customers/${customerId}/household`),
+
+  recordUdhaar: (payload: RecordUdhaarPayload): Promise<Record<string, unknown>> =>
+    requestJson<Record<string, unknown>>("/api/khata/udhaar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }),
+
+  linkRelative: (payload: LinkRelativePayload): Promise<Record<string, unknown>> =>
+    requestJson<Record<string, unknown>>("/api/khata/relatives", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }),
+
+  saveContact: (payload: SaveContactPayload): Promise<Record<string, unknown>> =>
+    requestJson<Record<string, unknown>>("/api/khata/contacts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }),
+
+  getReminders: (): Promise<UdhaarRemindersResponse> =>
+    requestJson<UdhaarRemindersResponse>("/api/khata/reminders"),
+
+  resolveReminder: (reminderId: number): Promise<ReminderItem> =>
+    requestJson<ReminderItem>(`/api/khata/reminders/${reminderId}/resolve`, {
+      method: "POST",
+    }),
+
+  listSuppliers: (): Promise<SupplierItem[]> =>
+    requestJson<SupplierItem[]>("/api/suppliers"),
 
   // Phase 2 Voice, Vision, Translate & Market
   transcribeAudio: (wavBlob: Blob, language?: string): Promise<VoiceTranscribeResponse> => {

@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import re
 import secrets
 from datetime import date, datetime, timezone
 from typing import Any, Optional
@@ -83,13 +84,43 @@ def log_audit(
     return entry
 
 
+_UNIT_TOKENS = {
+    "g",
+    "gm",
+    "gms",
+    "kg",
+    "kgs",
+    "l",
+    "ltr",
+    "ml",
+    "pack",
+    "packs",
+    "pkt",
+    "pcs",
+    "pc",
+    "piece",
+    "pieces",
+    "loaf",
+    "bag",
+}
+
+
+def _tokenize_name(text: str) -> set[str]:
+    tokens = {
+        tok
+        for tok in re.findall(r"[a-z0-9]+", text.lower())
+        if len(tok) > 1 and tok not in _UNIT_TOKENS and not tok.isdigit()
+    }
+    return tokens
+
+
 def resolve_product(
     db: Session,
     shop_id: int,
     product_id: Optional[int] = None,
     product_name: Optional[str] = None,
 ) -> Optional[Product]:
-    """Find a product by ID, exact name, Hindi alias, or unambiguous substring."""
+    """Find a product by ID, exact name, Hindi alias, or ranked fuzzy/token match."""
     if product_id is not None:
         product = db.scalar(
             select(Product).where(Product.shop_id == shop_id, Product.id == product_id)
@@ -100,6 +131,7 @@ def resolve_product(
         return None
 
     needle = product_name.strip().lower()
+    needle_tokens = _tokenize_name(needle)
     products = list(
         db.scalars(select(Product).where(Product.shop_id == shop_id)).all()
     )
@@ -115,20 +147,35 @@ def resolve_product(
         if needle in aliases:
             return p
 
-    # 3. Substring match on name or aliases
-    partial: list[Product] = []
-    for p in products:
-        aliases = [a.strip().lower() for a in (p.hindi_aliases or "").split(",") if a.strip()]
-        if needle in p.name.lower() or any(needle in a or a in needle for a in aliases):
-            partial.append(p)
-    if len(partial) == 1:
-        return partial[0]
-    if partial:
-        # Prefer shortest name match when multiple contain the substring
-        partial.sort(key=lambda item: len(item.name))
-        return partial[0]
+    # 3. Ranked fuzzy substring + token overlap match
+    best_product: Optional[Product] = None
+    best_score = 0
 
-    return None
+    for p in products:
+        pname = p.name.strip().lower()
+        aliases = [a.strip().lower() for a in (p.hindi_aliases or "").split(",") if a.strip()]
+        score = 0
+
+        if pname in needle or needle in pname:
+            score = max(score, 100 + len(pname))
+
+        for alias in aliases:
+            if alias in needle or needle in alias:
+                score = max(score, 70 + len(alias))
+
+        if needle_tokens:
+            prod_tokens = _tokenize_name(pname)
+            for alias in aliases:
+                prod_tokens |= _tokenize_name(alias)
+            overlap = needle_tokens & prod_tokens
+            if overlap:
+                score = max(score, 40 + len(overlap) * 20)
+
+        if score > best_score:
+            best_score = score
+            best_product = p
+
+    return best_product if best_score >= 60 else None
 
 
 def resolve_customer(

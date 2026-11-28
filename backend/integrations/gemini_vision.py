@@ -244,6 +244,8 @@ def scan_customer_parchi(
         is_ambiguous = bool(raw_item.get("ambiguous")) or raw_qty is None
 
         matched_product = resolve_product(db, shop_id, product_name=parsed_name)
+        if matched_product is None and raw_text and raw_text.lower() != parsed_name.lower():
+            matched_product = resolve_product(db, shop_id, product_name=raw_text)
         if matched_product is not None:
             unit_price = round_money(matched_product.default_selling_price)
             line_total = round_money(unit_price * qty)

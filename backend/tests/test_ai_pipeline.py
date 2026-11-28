@@ -790,3 +790,48 @@ def test_tts_gtts_fallback_offline_503_and_accessibility_persistence(api_client,
     assert r_shop.status_code == 200
     assert r_shop.json()["voice_gender"] == "male"
     assert r_shop.json()["language"] == "mr-IN"
+
+
+def test_parchi_fuzzy_matching_for_all_sample_items(api_client, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "gm_test_token")
+    png_bytes = _make_png_bytes()
+
+    monkeypatch.setattr(
+        gemini_vision,
+        "_create_gemini_client",
+        lambda _k: _FakeGeminiClient(
+            [
+                SimpleNamespace(
+                    text=json.dumps(
+                        {
+                            "customer_name": None,
+                            "items": [
+                                {"raw_text": "1. 2 kg Aloo", "name": "Aloo", "quantity": 2, "unit": "kg", "ambiguous": False},
+                                {"raw_text": "2. 1 kg Pyaaz", "name": "Pyaaz", "quantity": 1, "unit": "kg", "ambiguous": False},
+                                {"raw_text": "3. 2 Parle-G", "name": "Parle-G Biscuit 100g", "quantity": 2, "unit": "packs", "ambiguous": False},
+                                {"raw_text": "4. 1 kg Cheeni", "name": "Cheeni (Sugar)", "quantity": 1, "unit": "kg", "ambiguous": False},
+                                {"raw_text": "5. 1 Amul Milk", "name": "Amul Taaza Milk 1L", "quantity": 1, "unit": "packs", "ambiguous": False},
+                            ],
+                        }
+                    )
+                )
+            ]
+        ),
+    )
+
+    r = api_client.post(
+        "/api/vision/scan-parchi",
+        files={"file": ("sample-parchi.jpg", png_bytes, "image/png")},
+    )
+    assert r.status_code == 200
+    data = r.json()
+    assert data["status"] == "ok"
+    assert len(data["ambiguous_lines"]) == 0
+    matched_names = [it["product_name"] for it in data["items"] if it["matched"]]
+    assert matched_names == [
+        "Aloo",
+        "Pyaaz",
+        "Parle-G",
+        "Sugar (Cheeni)",
+        "Amul Milk",
+    ]

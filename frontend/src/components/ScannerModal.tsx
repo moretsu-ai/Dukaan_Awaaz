@@ -42,22 +42,31 @@ const SAMPLE_ASSETS: Record<ScannerTab, SampleAssetMeta> = {
   packet: {
     url: "/samples/sample-packet.jpg",
     filename: "sample-packet.jpg",
-    title: "Sample Packet Photo",
-    subtitle: "MRP, MFG & Expiry scan",
+    title: "Britannia Marie Gold 200g",
+    subtitle: "PKD 15/06/2026 • EXP 16/12/2026 • MRP ₹40",
   },
   supplier: {
     url: "/samples/sample-supplier-bill.jpg",
     filename: "sample-supplier-bill.jpg",
-    title: "Sample Supplier Bill",
-    subtitle: "Wholesale bulk FIFO restock",
+    title: "Shree Balaji Wholesale Bill",
+    subtitle: "4 items • Bulk FIFO restock • ₹2,300",
   },
   parchi: {
     url: "/samples/sample-parchi.jpg",
     filename: "sample-parchi.jpg",
-    title: "Sample Customer Parchi",
-    subtitle: "Handwritten slip → instant bill",
+    title: "Customer Handwritten Parchi",
+    subtitle: "5 matched items • Instant Bill ₹234",
   },
 };
+
+function computeDaysToExpiry(isoDate: string): number {
+  const now = new Date();
+  const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const parts = isoDate.split("-").map(Number);
+  if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return 0;
+  const expUtc = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+  return Math.round((expUtc - todayUtc) / 86400000);
+}
 
 export function ScannerModal(): JSX.Element | null {
   const {
@@ -76,15 +85,18 @@ export function ScannerModal(): JSX.Element | null {
   const [notice, setNotice] = useState<string | null>(null);
   const [keyNotSetMsg, setKeyNotSetMsg] = useState<string | null>(null);
   const [demoPreviewActive, setDemoPreviewActive] = useState<boolean>(false);
-  const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const previewObjectUrlRef = useRef<string | null>(null);
 
   // Tab 1: Packet Scan state
   const [pktName, setPktName] = useState<string>("");
-  const [pktUnit, setPktUnit] = useState<string>("pack");
+  const [pktUnit, setPktUnit] = useState<string>("packs");
+  const [pktBatchLabel, setPktBatchLabel] = useState<string>("");
   const [pktMrp, setPktMrp] = useState<string>("");
   const [pktCost, setPktCost] = useState<string>("");
   const [pktQty, setPktQty] = useState<string>("10");
+  const [pktMfg, setPktMfg] = useState<string>("");
   const [pktExpiry, setPktExpiry] = useState<string>("");
   const [pktDaysToExpiry, setPktDaysToExpiry] = useState<number | null>(null);
   const [voiceCostRecording, setVoiceCostRecording] = useState<boolean>(false);
@@ -106,11 +118,39 @@ export function ScannerModal(): JSX.Element | null {
     }
   };
 
+  const resetAllTabPreviewState = () => {
+    clearPreviewObjectUrl();
+    setPreviewUrl(null);
+    setSelectedFile(null);
+    setDemoPreviewActive(false);
+    setKeyNotSetMsg(null);
+    setNotice(null);
+
+    // Clear Tab 1
+    setPktName("");
+    setPktUnit("packs");
+    setPktBatchLabel("");
+    setPktMrp("");
+    setPktCost("");
+    setPktQty("10");
+    setPktMfg("");
+    setPktExpiry("");
+    setPktDaysToExpiry(null);
+
+    // Clear Tab 2
+    setSupplierName("");
+    setBillDate("");
+    setRestockRows([]);
+
+    // Clear Tab 3
+    setParchiCustomer("");
+    setParchiItems([]);
+  };
+
   useEffect(() => {
     setActiveTab(scannerTab);
-    setDemoPreviewActive(false);
-    setPreviewImageUrl(null);
-    clearPreviewObjectUrl();
+    resetAllTabPreviewState();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scannerTab, scannerOpen]);
 
   useEffect(() => {
@@ -121,12 +161,9 @@ export function ScannerModal(): JSX.Element | null {
   }, []);
 
   const switchTab = (next: ScannerTab) => {
+    if (next === activeTab) return;
     setActiveTab(next);
-    setKeyNotSetMsg(null);
-    setNotice(null);
-    setDemoPreviewActive(false);
-    setPreviewImageUrl(null);
-    clearPreviewObjectUrl();
+    resetAllTabPreviewState();
   };
 
   const packetTabTap = useTapToSpeak({
@@ -148,47 +185,67 @@ export function ScannerModal(): JSX.Element | null {
   });
 
   const populateKeylessSampleData = (tab: ScannerTab) => {
-    const today = new Date();
-    const in20d = new Date(today.getTime() + 20 * 86400000).toISOString().slice(0, 10);
-    const in150d = new Date(today.getTime() + 150 * 86400000).toISOString().slice(0, 10);
-
     setDemoPreviewActive(true);
     setKeyNotSetMsg(null);
-    setNotice("Sample image loaded — edit any value and save live to SQLite!");
+    setNotice("Photo-matched sample data loaded — edit any field or save live to SQLite.");
 
     if (tab === "packet") {
-      setPktName("Amul Taaza Milk");
-      setPktUnit("pack");
-      setPktMrp("68");
-      setPktCost("59");
+      const exp = "2026-12-16";
+      const daysLeft = computeDaysToExpiry(exp);
+      setPktName("Britannia Marie Gold 200g");
+      setPktUnit("packs");
+      setPktBatchLabel("MG2026");
+      setPktMrp("40");
+      setPktCost("31");
       setPktQty("10");
-      setPktExpiry(in20d);
-      setPktDaysToExpiry(20);
-      speak("Sample packet load ho gaya. MRP 68 rupaye, cost 59 rupaye.");
+      setPktMfg("2026-06-15");
+      setPktExpiry(exp);
+      setPktDaysToExpiry(daysLeft);
+      speak(
+        `Britannia Marie Gold 200 gram scan ho gaya. MRP 40 rupaye, expiry 16 December 2026, ${daysLeft} din baaki hain.`
+      );
     } else if (tab === "supplier") {
-      setSupplierName("Mahavir Wholesale Distributors");
-      setBillDate(today.toISOString().slice(0, 10));
+      setSupplierName("Shree Balaji Wholesale Traders");
+      setBillDate("2026-11-28");
       setRestockRows([
         {
-          name: "Parle-G",
+          name: "Parle-G Biscuit 100g",
           quantity: 20,
-          unit: "pack",
-          cost_price: 8.5,
+          unit: "packs",
+          cost_price: 7.5,
           mrp: 10,
-          expiry_date: in150d,
+          expiry_date: null,
         },
         {
-          name: "Aashirvaad Atta",
+          name: "Aashirvaad Atta 1kg",
+          quantity: 15,
+          unit: "kg",
+          cost_price: 38,
+          mrp: 45,
+          expiry_date: null,
+        },
+        {
+          name: "Amul Taaza Milk 1L",
           quantity: 10,
-          unit: "pack",
-          cost_price: 215,
-          mrp: 255,
-          expiry_date: in150d,
+          unit: "packs",
+          cost_price: 58,
+          mrp: 68,
+          expiry_date: null,
+        },
+        {
+          name: "Cheeni (Sugar)",
+          quantity: 25,
+          unit: "kg",
+          cost_price: 40,
+          mrp: 46,
+          expiry_date: null,
         },
       ]);
-      speak("Sample supplier bill load ho gaya. 20 Parle-G aur 10 Aashirvaad Atta.");
+      speak(
+        "Shree Balaji Wholesale Traders ka 4 item bill load ho gaya. Kul amount 2300 rupaye hai."
+      );
     } else {
-      setParchiCustomer("Sunita Devi");
+      setParchiCustomer("");
       setParchiItems([
         {
           raw_text: "1. 2 kg Aloo",
@@ -197,8 +254,8 @@ export function ScannerModal(): JSX.Element | null {
           product_name: "Aloo",
           quantity: 2,
           unit: "kg",
-          unit_price: 35,
-          line_total: 70,
+          unit_price: 30,
+          line_total: 60,
           ambiguous: false,
           note: null,
         },
@@ -209,8 +266,8 @@ export function ScannerModal(): JSX.Element | null {
           product_name: "Pyaaz",
           quantity: 1,
           unit: "kg",
-          unit_price: 45,
-          line_total: 45,
+          unit_price: 40,
+          line_total: 40,
           ambiguous: false,
           note: null,
         },
@@ -218,9 +275,9 @@ export function ScannerModal(): JSX.Element | null {
           raw_text: "3. 2 Parle-G",
           matched: true,
           product_id: null,
-          product_name: "Parle-G",
+          product_name: "Parle-G Biscuit 100g",
           quantity: 2,
-          unit: "pack",
+          unit: "packs",
           unit_price: 10,
           line_total: 20,
           ambiguous: false,
@@ -230,7 +287,7 @@ export function ScannerModal(): JSX.Element | null {
           raw_text: "4. 1 kg Cheeni",
           matched: true,
           product_id: null,
-          product_name: "Sugar (Cheeni)",
+          product_name: "Cheeni (Sugar)",
           quantity: 1,
           unit: "kg",
           unit_price: 46,
@@ -242,29 +299,36 @@ export function ScannerModal(): JSX.Element | null {
           raw_text: "5. 1 Amul Milk",
           matched: true,
           product_id: null,
-          product_name: "Amul Milk",
+          product_name: "Amul Taaza Milk 1L",
           quantity: 1,
-          unit: "pack",
+          unit: "packs",
           unit_price: 68,
           line_total: 68,
           ambiguous: false,
           note: null,
         },
       ]);
-      speak("Sample parchi load ho gayi. Paanchon items stock se match ho gaye hain.");
+      speak(
+        "Sample parchi ke paanchon items match ho gaye. Kul bill 234 rupaye bana."
+      );
     }
   };
 
-  const handleImageUpload = async (file: File | undefined, externalPreviewUrl?: string) => {
+  const handleImageUpload = async (
+    file: File | undefined,
+    opts?: { externalPreviewUrl?: string; fallbackToSampleOnKeyNotSet?: boolean }
+  ) => {
     if (!file) return;
-    if (externalPreviewUrl) {
+    setSelectedFile(file);
+
+    if (opts?.externalPreviewUrl) {
       clearPreviewObjectUrl();
-      setPreviewImageUrl(externalPreviewUrl);
+      setPreviewUrl(opts.externalPreviewUrl);
     } else {
       clearPreviewObjectUrl();
       const objUrl = URL.createObjectURL(file);
       previewObjectUrlRef.current = objUrl;
-      setPreviewImageUrl(objUrl);
+      setPreviewUrl(objUrl);
     }
 
     setScanning(true);
@@ -276,7 +340,11 @@ export function ScannerModal(): JSX.Element | null {
       if (activeTab === "packet") {
         const res = await api.scanPacket(file);
         if (res.status === "key_not_set") {
-          setKeyNotSetMsg(res.message ?? "GEMINI_API_KEY is not set.");
+          if (opts?.fallbackToSampleOnKeyNotSet) {
+            populateKeylessSampleData("packet");
+          } else {
+            setKeyNotSetMsg(res.message ?? "GEMINI_API_KEY is not set.");
+          }
           return;
         }
         if (res.status !== "ok") {
@@ -284,8 +352,9 @@ export function ScannerModal(): JSX.Element | null {
           return;
         }
         setPktName(res.product_name ?? "");
-        setPktUnit(res.unit ?? "pack");
+        setPktUnit(res.unit ?? "packs");
         setPktMrp(res.mrp !== null && res.mrp !== undefined ? String(res.mrp) : "");
+        setPktMfg(res.mfg_date ?? "");
         setPktExpiry(res.expiry_date ?? "");
         setPktDaysToExpiry(res.days_to_expiry ?? null);
         speak(
@@ -294,7 +363,11 @@ export function ScannerModal(): JSX.Element | null {
       } else if (activeTab === "supplier") {
         const res = await api.scanSupplierBill(file);
         if (res.status === "key_not_set") {
-          setKeyNotSetMsg(res.message ?? "GEMINI_API_KEY is not set.");
+          if (opts?.fallbackToSampleOnKeyNotSet) {
+            populateKeylessSampleData("supplier");
+          } else {
+            setKeyNotSetMsg(res.message ?? "GEMINI_API_KEY is not set.");
+          }
           return;
         }
         if (res.status !== "ok") {
@@ -319,7 +392,11 @@ export function ScannerModal(): JSX.Element | null {
       } else {
         const res = await api.scanParchi(file);
         if (res.status === "key_not_set") {
-          setKeyNotSetMsg(res.message ?? "GEMINI_API_KEY is not set.");
+          if (opts?.fallbackToSampleOnKeyNotSet) {
+            populateKeylessSampleData("parchi");
+          } else {
+            setKeyNotSetMsg(res.message ?? "GEMINI_API_KEY is not set.");
+          }
           return;
         }
         if (res.status !== "ok") {
@@ -342,9 +419,9 @@ export function ScannerModal(): JSX.Element | null {
   const handleUseSampleImage = async () => {
     const sample = SAMPLE_ASSETS[activeTab];
     clearPreviewObjectUrl();
-    setPreviewImageUrl(sample.url);
+    setPreviewUrl(sample.url);
 
-    // If Gemini API key is configured, fetch the real sample JPG as a File and run live Vision OCR
+    // If Gemini API key is configured, fetch the real sample JPG as a File and POST to live Vision endpoint
     if (systemStatus?.gemini_configured) {
       setScanning(true);
       setNotice(null);
@@ -358,7 +435,10 @@ export function ScannerModal(): JSX.Element | null {
         const file = new File([blob], sample.filename, {
           type: blob.type || "image/jpeg",
         });
-        await handleImageUpload(file, sample.url);
+        await handleImageUpload(file, {
+          externalPreviewUrl: sample.url,
+          fallbackToSampleOnKeyNotSet: true,
+        });
       } catch (err) {
         setScanning(false);
         setNotice(err instanceof Error ? err.message : "Failed to load sample image.");
@@ -366,7 +446,8 @@ export function ScannerModal(): JSX.Element | null {
       return;
     }
 
-    // Zero-key mode: show real sample image + structured demo preview + clear notice pill
+    // Zero-key mode: load real sample image preview + exact photo-matched demo data
+    setSelectedFile(null);
     populateKeylessSampleData(activeTab);
   };
 
@@ -431,13 +512,14 @@ export function ScannerModal(): JSX.Element | null {
     try {
       await api.addProductBatch({
         product_name: pktName.trim(),
-        unit: pktUnit.trim() || "pack",
+        unit: pktUnit.trim() || "packs",
         quantity: qty,
         cost_price: cost,
         mrp: mrpVal,
         default_selling_price: mrpVal,
         expiry_date: pktExpiry || null,
-        batch_label: `Scanned (${new Date().toISOString().slice(0, 10)})`,
+        batch_label:
+          pktBatchLabel.trim() || `Scanned (${new Date().toISOString().slice(0, 10)})`,
       });
       triggerRefresh(true);
       speak(`${pktName.trim()} ka naya FIFO batch stock mein jud gaya hai.`);
@@ -501,6 +583,15 @@ export function ScannerModal(): JSX.Element | null {
   const profitPerUnit = parsedMrp > 0 && parsedCost > 0 ? parsedMrp - parsedCost : 0;
   const totalEstProfit = profitPerUnit * parsedQty;
 
+  const supplierBillSubtotal = restockRows.reduce(
+    (sum, r) => sum + Number(r.quantity || 0) * Number(r.cost_price || 0),
+    0
+  );
+  const parchiGrandTotal = parchiItems.reduce(
+    (sum, it) => sum + Number(it.line_total || 0),
+    0
+  );
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-2.5 sm:p-5">
       <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border-2 border-ink bg-cream shadow-tactile-lg">
@@ -526,21 +617,19 @@ export function ScannerModal(): JSX.Element | null {
             type="button"
             onClick={packetTabTap.onClick}
             aria-label={packetTabTap.ariaLabel}
-            className={`tactile-btn flex flex-col items-center justify-center gap-0.5 px-1.5 py-1.5 text-center text-[11px] font-extrabold sm:flex-row sm:gap-1.5 sm:text-xs ${
-              activeTab === "packet" ? "bg-turmeric text-ink" : "bg-cream text-ink"
-            } ${packetTabTap.armedClassName}`}
+            className={`tactile-btn flex flex-col items-center justify-center gap-0.5 px-1.5 py-1.5 text-center text-[11px] font-extrabold sm:flex-row sm:gap-1.5 sm:text-xs ${activeTab === "packet" ? "bg-turmeric text-ink" : "bg-cream text-ink"
+              } ${packetTabTap.armedClassName}`}
           >
             <Package className="h-4 w-4 shrink-0" />
-            <span>Packet</span>
+            <span>Scan Packet</span>
           </button>
 
           <button
             type="button"
             onClick={supplierTabTap.onClick}
             aria-label={supplierTabTap.ariaLabel}
-            className={`tactile-btn flex flex-col items-center justify-center gap-0.5 px-1.5 py-1.5 text-center text-[11px] font-extrabold sm:flex-row sm:gap-1.5 sm:text-xs ${
-              activeTab === "supplier" ? "bg-turmeric text-ink" : "bg-cream text-ink"
-            } ${supplierTabTap.armedClassName}`}
+            className={`tactile-btn flex flex-col items-center justify-center gap-0.5 px-1.5 py-1.5 text-center text-[11px] font-extrabold sm:flex-row sm:gap-1.5 sm:text-xs ${activeTab === "supplier" ? "bg-turmeric text-ink" : "bg-cream text-ink"
+              } ${supplierTabTap.armedClassName}`}
           >
             <FileSpreadsheet className="h-4 w-4 shrink-0" />
             <span>Supplier Bill</span>
@@ -550,12 +639,11 @@ export function ScannerModal(): JSX.Element | null {
             type="button"
             onClick={parchiTabTap.onClick}
             aria-label={parchiTabTap.ariaLabel}
-            className={`tactile-btn flex flex-col items-center justify-center gap-0.5 px-1.5 py-1.5 text-center text-[11px] font-extrabold sm:flex-row sm:gap-1.5 sm:text-xs ${
-              activeTab === "parchi" ? "bg-turmeric text-ink" : "bg-cream text-ink"
-            } ${parchiTabTap.armedClassName}`}
+            className={`tactile-btn flex flex-col items-center justify-center gap-0.5 px-1.5 py-1.5 text-center text-[11px] font-extrabold sm:flex-row sm:gap-1.5 sm:text-xs ${activeTab === "parchi" ? "bg-turmeric text-ink" : "bg-cream text-ink"
+              } ${parchiTabTap.armedClassName}`}
           >
             <Receipt className="h-4 w-4 shrink-0" />
-            <span>Parchi</span>
+            <span>Customer Parchi</span>
           </button>
         </div>
 
@@ -565,19 +653,24 @@ export function ScannerModal(): JSX.Element | null {
           <div className="mb-4 grid gap-3 sm:grid-cols-2">
             {/* Upload / Live Preview Dropzone */}
             <div className="flex flex-col justify-between gap-2.5 rounded-xl border-2 border-dashed border-ink bg-white p-3">
-              {previewImageUrl ? (
+              {previewUrl ? (
                 <div className="relative overflow-hidden rounded-lg border-2 border-ink bg-cream">
                   <img
-                    src={previewImageUrl}
+                    src={previewUrl}
                     alt="Selected scan preview"
                     className="mx-auto max-h-40 w-full object-contain"
                   />
+                  {selectedFile && (
+                    <span className="absolute bottom-1.5 right-1.5 rounded border border-ink bg-white/90 px-1.5 py-0.5 text-[10px] font-bold text-ink">
+                      {selectedFile.name}
+                    </span>
+                  )}
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center py-4 text-center">
                   <ImageIcon className="h-7 w-7 text-indigoDeep" />
                   <p className="mt-1 text-xs font-extrabold text-ink">
-                    Capture or Upload {currentSample.title}
+                    Capture or Upload Photo
                   </p>
                 </div>
               )}
@@ -586,6 +679,7 @@ export function ScannerModal(): JSX.Element | null {
                 <Camera className="h-4 w-4 text-turmeric" />
                 {scanning ? "Scanning photo..." : "Take Photo / Upload Image"}
                 <input
+                  key={activeTab}
                   type="file"
                   accept="image/*"
                   capture="environment"
@@ -665,13 +759,13 @@ export function ScannerModal(): JSX.Element | null {
                       pktDaysToExpiry < 0
                         ? "vermilion"
                         : pktDaysToExpiry <= 30
-                        ? "amber"
-                        : "forest"
+                          ? "amber"
+                          : "forest"
                     }
                   >
                     {pktDaysToExpiry < 0
                       ? "EXPIRED"
-                      : `Expires in ${pktDaysToExpiry} days`}
+                      : `Expires in ${pktDaysToExpiry} days (Near Expiry)`}
                   </StatusTag>
                 )}
               </div>
@@ -683,20 +777,29 @@ export function ScannerModal(): JSX.Element | null {
                     type="text"
                     value={pktName}
                     onChange={(e) => setPktName(e.target.value)}
-                    placeholder="e.g. Amul Taaza Milk"
+                    placeholder="e.g. Britannia Marie Gold 200g"
                     className="h-12 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold"
                   />
                 </label>
 
                 <label className="flex flex-col gap-1">
-                  <span className="text-xs font-extrabold text-neutral-700">Unit</span>
-                  <input
-                    type="text"
-                    value={pktUnit}
-                    onChange={(e) => setPktUnit(e.target.value)}
-                    placeholder="pack / kg / pcs"
-                    className="h-12 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold"
-                  />
+                  <span className="text-xs font-extrabold text-neutral-700">Batch Label / Unit</span>
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      value={pktBatchLabel}
+                      onChange={(e) => setPktBatchLabel(e.target.value)}
+                      placeholder="MG2026"
+                      className="h-12 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold num-mono"
+                    />
+                    <input
+                      type="text"
+                      value={pktUnit}
+                      onChange={(e) => setPktUnit(e.target.value)}
+                      placeholder="packs"
+                      className="h-12 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold"
+                    />
+                  </div>
                 </label>
 
                 <label className="flex flex-col gap-1">
@@ -712,11 +815,26 @@ export function ScannerModal(): JSX.Element | null {
                 </label>
 
                 <label className="flex flex-col gap-1">
-                  <span className="text-xs font-extrabold text-neutral-700">Expiry Date</span>
+                  <span className="text-xs font-extrabold text-neutral-700">MFG Date (PKD)</span>
+                  <input
+                    type="date"
+                    value={pktMfg}
+                    onChange={(e) => setPktMfg(e.target.value)}
+                    className="h-12 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold num-mono"
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1">
+                  <span className="text-xs font-extrabold text-neutral-700">Expiry Date (EXP)</span>
                   <input
                     type="date"
                     value={pktExpiry}
-                    onChange={(e) => setPktExpiry(e.target.value)}
+                    onChange={(e) => {
+                      setPktExpiry(e.target.value);
+                      setPktDaysToExpiry(
+                        e.target.value ? computeDaysToExpiry(e.target.value) : null
+                      );
+                    }}
                     className="h-12 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold num-mono"
                   />
                 </label>
@@ -734,7 +852,7 @@ export function ScannerModal(): JSX.Element | null {
                   />
                 </label>
 
-                <label className="flex flex-col gap-1">
+                <label className="flex flex-col gap-1 sm:col-span-2">
                   <span className="text-xs font-extrabold text-neutral-700">Batch Quantity</span>
                   <div className="flex gap-2">
                     <input
@@ -749,9 +867,8 @@ export function ScannerModal(): JSX.Element | null {
                       type="button"
                       onClick={() => void handleVoiceCostToggle()}
                       title="Speak Cost & Quantity"
-                      className={`tactile-btn inline-flex h-12 w-12 shrink-0 items-center justify-center ${
-                        voiceCostRecording ? "bg-vermilion text-white" : "bg-turmeric text-ink"
-                      }`}
+                      className={`tactile-btn inline-flex h-12 w-12 shrink-0 items-center justify-center ${voiceCostRecording ? "bg-vermilion text-white" : "bg-turmeric text-ink"
+                        }`}
                     >
                       {voiceCostRecording ? <Square className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
                     </button>
@@ -794,7 +911,7 @@ export function ScannerModal(): JSX.Element | null {
                     type="text"
                     value={supplierName}
                     onChange={(e) => setSupplierName(e.target.value)}
-                    placeholder="e.g. Mahavir Wholesale"
+                    placeholder="e.g. Shree Balaji Wholesale Traders"
                     className="h-11 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold"
                   />
                 </label>
@@ -809,9 +926,10 @@ export function ScannerModal(): JSX.Element | null {
                 </label>
               </div>
 
-              <div className="mt-4 flex items-center justify-between">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-xs font-extrabold uppercase tracking-wider text-neutral-700">
-                  Editable Bulk Restock Items ({restockRows.length})
+                  Editable Bulk Restock Items ({restockRows.length}) • Total:{" "}
+                  <span className="text-ink num-mono">{formatInr(supplierBillSubtotal)}</span>
                 </h3>
                 <button
                   type="button"
@@ -821,7 +939,7 @@ export function ScannerModal(): JSX.Element | null {
                       {
                         name: "",
                         quantity: 10,
-                        unit: "pack",
+                        unit: "packs",
                         cost_price: 10,
                         mrp: 12,
                         expiry_date: null,
@@ -933,7 +1051,9 @@ export function ScannerModal(): JSX.Element | null {
                 className="tactile-btn mt-4 flex w-full items-center justify-center gap-2 bg-forest text-sm font-extrabold text-white"
               >
                 <Check className="h-4 w-4" />
-                {saving ? "Restocking..." : `Bulk Add ${restockRows.length} New FIFO Batches`}
+                {saving
+                  ? "Restocking..."
+                  : `Bulk Add ${restockRows.length} FIFO Batches (${formatInr(supplierBillSubtotal)})`}
               </button>
             </TactileCard>
           )}
@@ -941,16 +1061,29 @@ export function ScannerModal(): JSX.Element | null {
           {/* TAB 3: SCAN CUSTOMER PARCHI */}
           {activeTab === "parchi" && (
             <TactileCard tone="white" className="p-4">
-              <label className="flex flex-col gap-1">
-                <span className="text-xs font-extrabold text-neutral-700">Customer Name (Optional)</span>
-                <input
-                  type="text"
-                  value={parchiCustomer}
-                  onChange={(e) => setParchiCustomer(e.target.value)}
-                  placeholder="e.g. Sunita Devi"
-                  className="h-11 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold"
-                />
-              </label>
+              <div className="flex flex-wrap items-end justify-between gap-2">
+                <label className="flex min-w-[180px] flex-1 flex-col gap-1">
+                  <span className="text-xs font-extrabold text-neutral-700">
+                    Customer Name (Optional)
+                  </span>
+                  <input
+                    type="text"
+                    value={parchiCustomer}
+                    onChange={(e) => setParchiCustomer(e.target.value)}
+                    placeholder="e.g. Sunita Devi"
+                    className="h-11 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold"
+                  />
+                </label>
+
+                {parchiItems.length > 0 && (
+                  <div className="rounded-xl border-2 border-ink bg-turmeric px-3.5 py-2 text-right">
+                    <p className="text-[10px] font-extrabold uppercase text-ink">Draft Total</p>
+                    <p className="text-lg font-extrabold text-ink num-mono">
+                      {formatInr(parchiGrandTotal)}
+                    </p>
+                  </div>
+                )}
+              </div>
 
               <div className="mt-3 flex flex-col gap-2">
                 {parchiItems.length === 0 ? (
@@ -961,9 +1094,8 @@ export function ScannerModal(): JSX.Element | null {
                   parchiItems.map((it, idx) => (
                     <div
                       key={idx}
-                      className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-ink p-3 ${
-                        it.ambiguous || !it.matched ? "bg-amber-50" : "bg-cream"
-                      }`}
+                      className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-ink p-3 ${it.ambiguous || !it.matched ? "bg-amber-50" : "bg-cream"
+                        }`}
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-1.5">
@@ -1015,7 +1147,7 @@ export function ScannerModal(): JSX.Element | null {
                 className="tactile-btn mt-4 flex w-full items-center justify-center gap-2 bg-turmeric text-sm font-extrabold text-ink"
               >
                 <Receipt className="h-4 w-4" />
-                Open Instant Bill &amp; Print Modal
+                Open Instant Bill &amp; Print Modal ({formatInr(parchiGrandTotal)})
               </button>
             </TactileCard>
           )}

@@ -1,0 +1,162 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --da-canvas: #FFFDF7;
+  --da-surface: #FFFFFF;
+  --da-ink: #111111;
+  --da-turmeric: #FACC15;
+  --da-vermilion: #DC2626;
+  --da-forest: #16A34A;
+  --da-cobalt: #2563EB;
+  --da-amber: #F59E0B;
+  --da-indigo: #1E3A8A;
+  --da-border: 2px solid #111111;
+  --da-shadow: 4px 4px 0 #111111;
+  --da-shadow-active: 2px 2px 0 #111111;
+}
+
+html,
+body {
+  background-color: var(--da-canvas);
+  color: var(--da-ink);
+  font-family: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Visible 2px Indigo focus ring for keyboard navigation */
+*:focus-visible {
+  outline: 2px solid var(--da-indigo);
+  outline-offset: 2px;
+}
+
+/* Tabular Space Mono numerals for all INR amounts, quantities, and dates */
+.num-mono {
+  font-family: "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile Ledger cards & interactive press physics */
+.tactile-card {
+  background-color: var(--da-surface);
+  border: var(--da-border);
+  box-shadow: var(--da-shadow);
+  border-radius: 12px;
+}
+
+.tactile-btn {
+  border: var(--da-border);
+  box-shadow: var(--da-shadow);
+  border-radius: 12px;
+  min-height: 48px;
+  min-width: 48px;
+  transition: transform 90ms ease, box-shadow 90ms ease, background-color 120ms ease;
+}
+
+.tactile-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 #111111;
+}
+
+.tactile-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: var(--da-shadow-active);
+}
+
+.tactile-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Bolkar Batao Tap-1 Speaking Highlight */
+.bolkar-armed {
+  outline: 4px solid var(--da-indigo) !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.25), 4px 4px 0 #111111 !important;
+}
+
+/* PIN error shake animation */
+@keyframes da-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+.animate-da-shake {
+  animation: da-shake 280ms ease-in-out;
+}
+
+/* Subtle Ledger paper dot background for desktop canvas */
+.ledger-grid-bg {
+  background-color: var(--da-canvas);
+  background-image: radial-gradient(rgba(17, 17, 17, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   Thermal Receipt Print Styles (58mm / 80mm clean black-and-white)
+   ========================================================================== */
+.print-receipt-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 4mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .print-receipt-only,
+  .print-receipt-only * {
+    visibility: visible !important;
+  }
+
+  .print-receipt-only {
+    display: block !important;
+    position: fixed !important;
+    inset: 0 !important;
+    width: 72mm !important;
+    max-width: 80mm !important;
+    margin: 0 auto !important;
+    padding: 2mm !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-family: "Space Mono", ui-monospace, monospace !important;
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  .print-receipt-divider {
+    border-top: 1px dashed #000000 !important;
+    margin: 6px 0 !important;
+  }
+}

@@ -1,0 +1,209 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { RotateCcw, Shield, Sparkles, Volume2 } from "lucide-react";
+import { StatusTag } from "../components/StatusTag";
+import { TactileCard } from "../components/TactileCard";
+import { VoiceSettingsPanel } from "../components/VoiceSettingsPanel";
+import { useAudioAssist } from "../context/AudioAssistContext";
+import { useShop } from "../context/ShopContext";
+import { useTapToSpeak } from "../hooks/useTapToSpeak";
+import { api, type AuditLogEntry } from "../lib/api";
+
+export function SettingsPage(): JSX.Element {
+  const navigate = useNavigate();
+  const { shop, updateAccessibility, reloadShopAndStatus } = useShop();
+  const {
+    bolkarBataoEnabled,
+    setBolkarBataoEnabled,
+    restartStepLearn,
+    speak,
+  } = useAudioAssist();
+
+  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
+  const [resetPin, setResetPin] = useState<string>("");
+  const [resetStatus, setResetStatus] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    api
+      .getAuditLogs(25)
+      .then((logs) => {
+        if (active) setAuditLogs(logs);
+      })
+      .catch(() => {
+        // non-blocking
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleToggleBolkar = async () => {
+    const next = !bolkarBataoEnabled;
+    setBolkarBataoEnabled(next);
+    speak(next ? "Bolkar Batao mode chalu ho gaya." : "Seedha mode chalu ho gaya.");
+    try {
+      await updateAccessibility({ bolkar_batao_enabled: next });
+    } catch {
+      // keep local state if offline
+    }
+  };
+
+  const handleResetDemo = async () => {
+    if (resetPin.length !== 4) {
+      setResetStatus("Enter 4-digit Owner PIN (Demo: 1234) to reset demo data.");
+      return;
+    }
+    try {
+      await api.resetDemoShop(resetPin);
+      setResetPin("");
+      setResetStatus("Gupta Kirana Store demo data reset cleanly.");
+      await reloadShopAndStatus();
+      const freshLogs = await api.getAuditLogs(25);
+      setAuditLogs(freshLogs);
+    } catch (err) {
+      setResetStatus(err instanceof Error ? err.message : "Reset failed.");
+    }
+  };
+
+  const onboardingTap = useTapToSpeak({
+    id: "settings-open-onboarding",
+    spokenLabel: "Onboarding aur Business Combo Wizard kholein",
+    onAction: () => navigate("/onboarding"),
+  });
+
+  const bolkarTap = useTapToSpeak({
+    id: "settings-toggle-bolkar",
+    spokenLabel: bolkarBataoEnabled
+      ? "Bolkar Batao mode band karein"
+      : "Bolkar Batao mode chalu karein",
+    onAction: () => void handleToggleBolkar(),
+  });
+
+  const stepLearnTap = useTapToSpeak({
+    id: "settings-restart-steplearn",
+    spokenLabel: "Step-Learn guide dobara shuru karein",
+    onAction: restartStepLearn,
+  });
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="text-xl font-extrabold tracking-tight text-ink">
+            Settings, Voices, Language &amp; Audit Log
+          </h2>
+          <p className="text-xs font-semibold text-neutral-600">
+            {shop?.name ?? "Gupta Kirana Store"} • Owner: {shop?.owner_name ?? "Ramesh Gupta"}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={onboardingTap.onClick}
+          aria-label={onboardingTap.ariaLabel}
+          className={`tactile-btn inline-flex items-center gap-1.5 bg-turmeric px-4 text-xs font-extrabold text-ink ${onboardingTap.armedClassName}`}
+        >
+          <Sparkles className="h-4 w-4" />
+          Open Onboarding / Business Combo
+        </button>
+      </div>
+
+      {/* Full Pan-India Language, Male/Female Voice, Engine & Speed Switcher */}
+      <VoiceSettingsPanel idPrefix="settings" syncToBackend />
+
+      {/* Accessibility Controls */}
+      <TactileCard tone="white" className="flex flex-col gap-3.5 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="flex items-center gap-1.5 text-sm font-extrabold text-ink">
+              <Volume2 className="h-4 w-4 text-indigoDeep" />
+              Bolkar Batao Mode (Tap 1 = Speak, Tap 2 = Open)
+            </p>
+            <p className="text-xs text-neutral-600">
+              Primary Vermilion Mic FAB stays 1-tap always.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={bolkarTap.onClick}
+            aria-label={bolkarTap.ariaLabel}
+            className={`tactile-btn px-5 text-xs font-extrabold ${
+              bolkarBataoEnabled ? "bg-indigoDeep text-white" : "bg-cream text-ink"
+            } ${bolkarTap.armedClassName}`}
+          >
+            {bolkarBataoEnabled ? "ON" : "OFF"}
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-ink/15 pt-3">
+          <div>
+            <p className="text-sm font-extrabold text-ink">Step-Learn Coach</p>
+            <p className="text-xs text-neutral-600">Restart the 3-step interactive helper bar</p>
+          </div>
+          <button
+            type="button"
+            onClick={stepLearnTap.onClick}
+            aria-label={stepLearnTap.ariaLabel}
+            className={`tactile-btn bg-white px-4 text-xs font-extrabold text-ink ${stepLearnTap.armedClassName}`}
+          >
+            Restart Step-Learn
+          </button>
+        </div>
+      </TactileCard>
+
+      {/* PIN-Protected Demo Reset */}
+      <TactileCard tone="vermilionSoft" className="p-4">
+        <p className="flex items-center gap-1.5 text-sm font-extrabold text-ink">
+          <RotateCcw className="h-4 w-4 text-vermilion" />
+          PIN-Protected Demo Shop Reset
+        </p>
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          <input
+            type="password"
+            inputMode="numeric"
+            maxLength={4}
+            value={resetPin}
+            onChange={(e) => setResetPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
+            placeholder="Owner PIN (1234)"
+            className="h-12 w-44 rounded-xl border-2 border-ink bg-white px-3 text-sm font-extrabold num-mono"
+          />
+          <button
+            type="button"
+            onClick={() => void handleResetDemo()}
+            className="tactile-btn bg-vermilion px-4 text-xs font-extrabold text-white"
+          >
+            Reset Demo Data
+          </button>
+        </div>
+        {resetStatus && <p className="mt-2 text-xs font-bold text-ink">{resetStatus}</p>}
+      </TactileCard>
+
+      {/* Audit Trail */}
+      <TactileCard tone="white" className="p-4">
+        <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-ink">
+          <Shield className="h-4 w-4 text-indigoDeep" />
+          Verified Mutation Audit Log ({auditLogs.length})
+        </h3>
+        <div className="mt-3 flex max-h-64 flex-col gap-2 overflow-y-auto pr-1">
+          {auditLogs.map((log) => (
+            <div
+              key={log.id}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-ink bg-cream px-3 py-2 text-xs"
+            >
+              <div className="flex items-center gap-2">
+                <StatusTag tone="ink">{log.action}</StatusTag>
+                <span className="font-bold text-neutral-700">
+                  {log.entity_type} #{log.entity_id ?? "-"} ({log.actor})
+                </span>
+              </div>
+              <span className="text-[11px] font-semibold text-neutral-600 num-mono">
+                {new Date(log.created_at).toLocaleString("en-IN")}
+              </span>
+            </div>
+          ))}
+        </div>
+      </TactileCard>
+    </div>
+  );
+}

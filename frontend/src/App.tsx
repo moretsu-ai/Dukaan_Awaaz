@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "./components/AppShell";
 import { AudioAssistProvider } from "./context/AudioAssistContext";
 import { ShopProvider, useShop } from "./context/ShopContext";
+import { ThemeProvider } from "./context/ThemeContext";
 import { DashboardPage } from "./pages/DashboardPage";
 import { KhataPage } from "./pages/KhataPage";
 import { OnboardingPage } from "./pages/OnboardingPage";
@@ -38,13 +39,15 @@ function ProtectedAppRoutes(): JSX.Element {
 
 export function App(): JSX.Element {
   return (
-    <BrowserRouter>
-      <AudioAssistProvider>
-        <ShopProvider>
-          <ProtectedAppRoutes />
-        </ShopProvider>
-      </AudioAssistProvider>
-    </BrowserRouter>
+    <ThemeProvider>
+      <BrowserRouter>
+        <AudioAssistProvider>
+          <ShopProvider>
+            <ProtectedAppRoutes />
+          </ShopProvider>
+        </AudioAssistProvider>
+      </BrowserRouter>
+    </ThemeProvider>
   );
 }
 

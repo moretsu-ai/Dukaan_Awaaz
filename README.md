@@ -42,7 +42,8 @@ docker compose up --build
 - **Household / Relative Khata (Zero Double-Counting):** Links family members (`Mukesh` → `Mohan [ladka]`) so direct, relative, and shop-wide receivables stay 100% accurate with repayments, phone Contact Picker, and CSV/Excel exports.
 - **Instant Spoilage P&amp;L:** Logging rotted or expired goods deducts oldest stock first and lowers Net Profit live across Today / Week / Month views.
 - **3-Mode AI Vision + Thermal Receipt Print:** Scans product packets (MRP/Expiry + margin), supplier bills (bulk FIFO restock), and handwritten customer *parchis* into itemized 58mm/80mm printable thermal receipts.
-- **Dignified Accessibility (`Bolkar Batao` + Pan-India Voices):** Tap-1 Speak / Tap-2 Open mode, 3-step `Step-Learn` coach, 28 hybrid Indian business presets, and free zero-key Male &amp; Female neural voices across 13 Indian languages.
+- **Dignified Accessibility, Quiet Mode &amp; Pan-India Voices:** `Bolkar Batao` (Tap-1 Speak / Tap-2 Open), 3-step `Step-Learn` coach, 28 hybrid Indian business presets, free zero-key Male &amp; Female neural voices across 13 Indian languages, and independent Settings toggles for **Master App Voice (Quiet Mode)** and **Scanner Voice Readout** (without disabling mic input).
+- **Tactile Ledger Dark Mode ("Night Counter Mode"):** High-contrast dark theme with zero-flash persistence and instant Sun/Moon toggles on the PIN lock screen, Desktop/Mobile top bars, and Settings (`☀️ Light Ledger` | `🌙 Dark Mode`) — while thermal receipts always print strictly black-on-white.
 
 ---
 
@@ -60,13 +61,13 @@ docker compose up --build
 
 ## Computer Vision Test Samples
 
-Evaluators can click **`Use Sample Image`** directly inside any tab of the in-app **3-Mode Scanner** or upload these 3 files from `frontend/public/samples/`:
+Evaluators can click **`Use Sample Image`** directly inside any tab of the in-app **3-Mode Scanner** (pre-loaded with photo-matched demo data even with zero API keys) or upload these 3 files from `frontend/public/samples/`:
 
 <table>
   <tr>
-    <td align="center"><img src="frontend/public/samples/sample-packet.jpg" width="220" alt="Packet Expiry & MRP Scan" /><br/><strong>Packet Expiry &amp; MRP Scan</strong><br/><sub><code>sample-packet.jpg</code></sub></td>
-    <td align="center"><img src="frontend/public/samples/sample-supplier-bill.jpg" width="220" alt="Wholesale Supplier Bill Bulk Restock" /><br/><strong>Wholesale Supplier Bill Bulk Restock</strong><br/><sub><code>sample-supplier-bill.jpg</code></sub></td>
-    <td align="center"><img src="frontend/public/samples/sample-parchi.jpg" width="220" alt="Mom's Handwritten Parchi to Instant Bill" /><br/><strong>Mom's Handwritten Parchi → Instant Bill</strong><br/><sub><code>sample-parchi.jpg</code></sub></td>
+    <td align="center"><img src="frontend/public/samples/sample-packet.jpg" width="220" alt="Packet Expiry & MRP Scan" /><br/><strong>Packet Expiry &amp; MRP Scan</strong><br/><sub>Britannia Marie Gold 200g • ₹40 • EXP 16/12/2026<br/><code>sample-packet.jpg</code></sub></td>
+    <td align="center"><img src="frontend/public/samples/sample-supplier-bill.jpg" width="220" alt="Wholesale Supplier Bill Bulk Restock" /><br/><strong>Wholesale Supplier Bill Bulk Restock</strong><br/><sub>Shree Balaji Wholesale • 4 items • ₹2,300<br/><code>sample-supplier-bill.jpg</code></sub></td>
+    <td align="center"><img src="frontend/public/samples/sample-parchi.jpg" width="220" alt="Mom's Handwritten Parchi to Instant Bill" /><br/><strong>Mom's Handwritten Parchi → Instant Bill</strong><br/><sub>5 matched items • ₹234 instant bill<br/><code>sample-parchi.jpg</code></sub></td>
   </tr>
 </table>
 
@@ -75,7 +76,7 @@ Evaluators can click **`Use Sample Image`** directly inside any tab of the in-ap
 ## Local Tests &amp; Dev Commands
 
 ```bash
-# Backend unit & AI pipeline tests (21 tests)
+# Backend unit & AI pipeline tests (22 tests)
 cd backend && ../.venv/bin/pytest -v
 
 # Frontend strict TypeScript & production build

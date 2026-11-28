@@ -3,30 +3,65 @@
 @tailwind utilities;
 
 :root {
-  --da-canvas: #FFFDF7;
-  --da-surface: #FFFFFF;
-  --da-ink: #111111;
+  --bg-canvas: #FFFDF7;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F7F4EA;
+  --text-primary: #111111;
+  --text-muted: #525252;
+  --border-ink: #111111;
+  --border-divider: rgba(17, 17, 17, 0.15);
+  --shadow-hard: 4px 4px 0 #111111;
+  --shadow-hard-hover: 5px 5px 0 #111111;
+  --shadow-hard-active: 2px 2px 0 #111111;
+  --shadow-hard-lg: 6px 6px 0 #111111;
+
+  --da-canvas: var(--bg-canvas);
+  --da-surface: var(--bg-surface);
+  --da-ink: var(--text-primary);
   --da-turmeric: #FACC15;
   --da-vermilion: #DC2626;
   --da-forest: #16A34A;
   --da-cobalt: #2563EB;
   --da-amber: #F59E0B;
   --da-indigo: #1E3A8A;
-  --da-border: 2px solid #111111;
-  --da-shadow: 4px 4px 0 #111111;
-  --da-shadow-active: 2px 2px 0 #111111;
+  --da-border: 2px solid var(--border-ink);
+  --da-shadow: var(--shadow-hard);
+  --da-shadow-active: var(--shadow-hard-active);
+}
+
+.dark {
+  color-scheme: dark;
+  --bg-canvas: #111318;
+  --bg-surface: #1B1F27;
+  --bg-subtle: #242A35;
+  --text-primary: #F8F6F0;
+  --text-muted: #A3ACBC;
+  --border-ink: #E2DDD0;
+  --border-divider: #3E4656;
+  --shadow-hard: 4px 4px 0 #000000;
+  --shadow-hard-hover: 5px 5px 0 #000000;
+  --shadow-hard-active: 2px 2px 0 #000000;
+  --shadow-hard-lg: 6px 6px 0 #000000;
+
+  --da-canvas: var(--bg-canvas);
+  --da-surface: var(--bg-surface);
+  --da-ink: var(--text-primary);
+  --da-indigo: #60A5FA;
+  --da-border: 2px solid var(--border-ink);
+  --da-shadow: var(--shadow-hard);
+  --da-shadow-active: var(--shadow-hard-active);
 }
 
 html,
 body {
-  background-color: var(--da-canvas);
-  color: var(--da-ink);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
   font-family: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Visible 2px Indigo focus ring for keyboard navigation */
+/* Visible 2px focus ring for keyboard navigation */
 *:focus-visible {
   outline: 2px solid var(--da-indigo);
   outline-offset: 2px;
@@ -40,15 +75,15 @@ body {
 
 /* Tactile Ledger cards & interactive press physics */
 .tactile-card {
-  background-color: var(--da-surface);
+  background-color: var(--bg-surface);
   border: var(--da-border);
-  box-shadow: var(--da-shadow);
+  box-shadow: var(--shadow-hard);
   border-radius: 12px;
 }
 
 .tactile-btn {
   border: var(--da-border);
-  box-shadow: var(--da-shadow);
+  box-shadow: var(--shadow-hard);
   border-radius: 12px;
   min-height: 48px;
   min-width: 48px;
@@ -57,12 +92,12 @@ body {
 
 .tactile-btn:hover:not(:disabled) {
   transform: translate(-1px, -1px);
-  box-shadow: 5px 5px 0 #111111;
+  box-shadow: var(--shadow-hard-hover);
 }
 
 .tactile-btn:active:not(:disabled) {
   transform: translate(2px, 2px);
-  box-shadow: var(--da-shadow-active);
+  box-shadow: var(--shadow-hard-active);
 }
 
 .tactile-btn:disabled {
@@ -74,7 +109,11 @@ body {
 .bolkar-armed {
   outline: 4px solid var(--da-indigo) !important;
   outline-offset: 2px;
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.25), 4px 4px 0 #111111 !important;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.25), var(--shadow-hard) !important;
+}
+
+.dark .bolkar-armed {
+  box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.35), 4px 4px 0 #000000 !important;
 }
 
 /* PIN error shake animation */
@@ -91,9 +130,9 @@ body {
 }
 
 @keyframes da-kpi-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.55), 4px 4px 0 #111111; }
-  50% { box-shadow: 0 0 0 8px rgba(250, 204, 21, 0.45), 6px 6px 0 #111111; }
-  100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0), 4px 4px 0 #111111; }
+  0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.55), var(--shadow-hard); }
+  50% { box-shadow: 0 0 0 8px rgba(250, 204, 21, 0.45), var(--shadow-hard-lg); }
+  100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0), var(--shadow-hard); }
 }
 
 .kpi-pulse-glow {
@@ -102,8 +141,14 @@ body {
 
 /* Subtle Ledger paper dot background for desktop canvas */
 .ledger-grid-bg {
-  background-color: var(--da-canvas);
+  background-color: var(--bg-canvas);
   background-image: radial-gradient(rgba(17, 17, 17, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.dark .ledger-grid-bg {
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(rgba(226, 221, 208, 0.12) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
@@ -121,6 +166,7 @@ body {
 
 /* ==========================================================================
    Thermal Receipt Print Styles (58mm / 80mm clean black-and-white)
+   Explicitly overrides Dark Mode so receipts ALWAYS print pure black-on-white.
    ========================================================================== */
 .print-receipt-only {
   display: none;
@@ -132,11 +178,15 @@ body {
     margin: 4mm;
   }
 
-  body {
+  html,
+  html.dark,
+  body,
+  html.dark body {
     background: #ffffff !important;
     color: #000000 !important;
     margin: 0 !important;
     padding: 0 !important;
+    color-scheme: light !important;
   }
 
   body * {
@@ -146,6 +196,9 @@ body {
   .print-receipt-only,
   .print-receipt-only * {
     visibility: visible !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    border-color: #000000 !important;
   }
 
   .print-receipt-only {

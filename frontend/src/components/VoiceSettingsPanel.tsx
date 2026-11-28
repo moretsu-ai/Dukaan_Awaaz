@@ -103,11 +103,11 @@ export function VoiceSettingsPanel({
       <TactileCard tone="white" className="p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="flex items-center gap-1.5 text-base font-extrabold text-ink">
-              <Globe className="h-4 w-4 text-indigoDeep" />
+            <h3 className="flex items-center gap-1.5 text-base font-extrabold text-ink dark:text-[#F8F6F0]">
+              <Globe className="h-4 w-4 text-indigoDeep dark:text-[#60A5FA]" />
               Apni Bhasha Chunein • Language
             </h3>
-            <p className="text-xs font-medium text-neutral-600">
+            <p className="text-xs font-medium text-neutral-600 dark:text-[#A3ACBC]">
               Switch anytime across 13 Indian languages (saved automatically).
             </p>
           </div>
@@ -125,13 +125,19 @@ export function VoiceSettingsPanel({
                 active={active}
                 onSelect={() => handleLanguageChange(lang.code)}
                 className={`flex flex-col items-start justify-center ${
-                  active ? "bg-turmeric text-ink" : "bg-cream text-ink hover:bg-white"
+                  active
+                    ? "bg-turmeric text-[#111111]"
+                    : "bg-cream text-ink hover:bg-white dark:bg-[#242A35] dark:text-[#F8F6F0] dark:hover:bg-[#2D3543]"
                 }`}
               >
                 <span className="text-sm font-extrabold leading-tight">
                   {lang.nativeLabel}
                 </span>
-                <span className="text-[11px] font-semibold text-neutral-700">
+                <span
+                  className={`text-[11px] font-semibold ${
+                    active ? "text-neutral-800" : "text-neutral-700 dark:text-[#A3ACBC]"
+                  }`}
+                >
                   {lang.label}
                 </span>
               </TactileVoiceButton>
@@ -144,10 +150,10 @@ export function VoiceSettingsPanel({
       <TactileCard tone="white" className="p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-base font-extrabold text-ink">
+            <h3 className="text-base font-extrabold text-ink dark:text-[#F8F6F0]">
               Voice Selection (Male / Female)
             </h3>
-            <p className="text-xs font-medium text-neutral-600">
+            <p className="text-xs font-medium text-neutral-600 dark:text-[#A3ACBC]">
               HD Pan-India neural voices for {currentLangMeta.label}.
             </p>
           </div>
@@ -167,14 +173,14 @@ export function VoiceSettingsPanel({
             onSelect={() => handleGenderChange("male")}
             className={`flex flex-col justify-center ${
               voiceGender === "male"
-                ? "bg-indigoDeep text-white"
-                : "bg-cream text-ink hover:bg-white"
+                ? "bg-indigoDeep text-white dark:bg-[#2563EB] dark:text-white"
+                : "bg-cream text-ink hover:bg-white dark:bg-[#242A35] dark:text-[#F8F6F0] dark:hover:bg-[#2D3543]"
             }`}
           >
             <span className="text-sm font-extrabold">👨 Male Voice</span>
             <span
               className={`mt-0.5 text-xs font-semibold ${
-                voiceGender === "male" ? "text-blue-100" : "text-neutral-600"
+                voiceGender === "male" ? "text-blue-100" : "text-neutral-600 dark:text-[#A3ACBC]"
               }`}
             >
               {currentLangMeta.maleVoiceLabel}
@@ -188,12 +194,16 @@ export function VoiceSettingsPanel({
             onSelect={() => handleGenderChange("female")}
             className={`flex flex-col justify-center ${
               voiceGender === "female"
-                ? "bg-turmeric text-ink"
-                : "bg-cream text-ink hover:bg-white"
+                ? "bg-turmeric text-[#111111]"
+                : "bg-cream text-ink hover:bg-white dark:bg-[#242A35] dark:text-[#F8F6F0] dark:hover:bg-[#2D3543]"
             }`}
           >
             <span className="text-sm font-extrabold">👩 Female Voice</span>
-            <span className="mt-0.5 text-xs font-semibold text-neutral-700">
+            <span
+              className={`mt-0.5 text-xs font-semibold ${
+                voiceGender === "female" ? "text-neutral-800" : "text-neutral-700 dark:text-[#A3ACBC]"
+              }`}
+            >
               {currentLangMeta.femaleVoiceLabel}
             </span>
           </TactileVoiceButton>
@@ -203,17 +213,17 @@ export function VoiceSettingsPanel({
       {/* 3. Speech Speed + Test Voice Button */}
       <TactileCard tone="white" className="flex flex-wrap items-center justify-between gap-3 p-4">
         <div>
-          <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-ink">
-            <Gauge className="h-4 w-4 text-indigoDeep" />
+          <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-ink dark:text-[#F8F6F0]">
+            <Gauge className="h-4 w-4 text-indigoDeep dark:text-[#60A5FA]" />
             Speech Speed &amp; Voice Preview
           </h3>
-          <p className="text-xs font-medium text-neutral-600">
+          <p className="text-xs font-medium text-neutral-600 dark:text-[#A3ACBC]">
             Slow (-18%) ya Normal speed chunein aur awaaz test karein.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-xl border-2 border-ink bg-cream p-1">
+          <div className="inline-flex rounded-xl border-2 border-ink bg-cream p-1 dark:border-[#E2DDD0] dark:bg-[#242A35]">
             {(["slow", "normal"] as const).map((speed) => (
               <TactileVoiceButton
                 key={speed}
@@ -223,8 +233,8 @@ export function VoiceSettingsPanel({
                 onSelect={() => handleSpeedChange(speed)}
                 className={`min-h-[42px] rounded-lg px-4 py-1.5 text-xs font-extrabold capitalize shadow-none ${
                   speechSpeed === speed
-                    ? "bg-turmeric text-ink"
-                    : "border-transparent bg-transparent text-ink"
+                    ? "bg-turmeric text-[#111111]"
+                    : "border-transparent bg-transparent text-ink dark:text-[#F8F6F0]"
                 }`}
               >
                 {speed}

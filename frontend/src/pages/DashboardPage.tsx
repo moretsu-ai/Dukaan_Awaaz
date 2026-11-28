@@ -117,22 +117,24 @@ export function DashboardPage(): JSX.Element {
       {/* Header + Day/Week/Month Segmented Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-extrabold tracking-tight text-ink">
+          <h2 className="text-xl font-extrabold tracking-tight text-ink dark:text-[#F8F6F0]">
             Aaj ka Hisaab
           </h2>
-          <p className="text-xs font-semibold text-neutral-600">
+          <p className="text-xs font-semibold text-neutral-600 dark:text-[#A3ACBC]">
             Live Profit &amp; Loss, Galla Cash &amp; Priority Shop Alerts
           </p>
         </div>
 
-        <div className="inline-flex rounded-xl border-2 border-ink bg-white p-1 shadow-tactile-sm">
+        <div className="inline-flex rounded-xl border-2 border-ink bg-white p-1 shadow-tactile-sm dark:border-[#E2DDD0] dark:bg-[#1B1F27]">
           {PERIODS.map((p) => (
             <button
               key={p.key}
               type="button"
               onClick={() => setPeriod(p.key)}
               className={`min-h-[40px] rounded-lg px-3 text-xs font-extrabold transition-colors ${
-                period === p.key ? "border-2 border-ink bg-turmeric text-ink" : "text-neutral-700"
+                period === p.key
+                  ? "border-2 border-ink bg-turmeric text-[#111111] dark:border-[#000000]"
+                  : "text-neutral-700 dark:text-[#A3ACBC] dark:hover:text-[#F8F6F0]"
               }`}
             >
               {p.label}
@@ -147,7 +149,7 @@ export function DashboardPage(): JSX.Element {
           type="button"
           onClick={scanParchiTap.onClick}
           aria-label={scanParchiTap.ariaLabel}
-          className={`tactile-btn inline-flex flex-1 items-center justify-center gap-2 bg-indigoDeep px-4 text-sm font-extrabold text-white ${scanParchiTap.armedClassName}`}
+          className={`tactile-btn inline-flex flex-1 items-center justify-center gap-2 bg-indigoDeep px-4 text-sm font-extrabold text-white dark:bg-[#2563EB] ${scanParchiTap.armedClassName}`}
         >
           <Camera className="h-4 w-4 text-turmeric" />
           📷 Scan Parchi / New Bill
@@ -157,9 +159,9 @@ export function DashboardPage(): JSX.Element {
           type="button"
           onClick={quickBillTap.onClick}
           aria-label={quickBillTap.ariaLabel}
-          className={`tactile-btn inline-flex items-center justify-center gap-2 bg-white px-4 text-xs font-extrabold text-ink ${quickBillTap.armedClassName}`}
+          className={`tactile-btn inline-flex items-center justify-center gap-2 bg-white px-4 text-xs font-extrabold text-ink dark:bg-[#1B1F27] dark:text-[#F8F6F0] ${quickBillTap.armedClassName}`}
         >
-          <Receipt className="h-4 w-4 text-forest" />
+          <Receipt className="h-4 w-4 text-forest dark:text-[#4ADE80]" />
           Manual Quick Bill
         </button>
 
@@ -168,7 +170,7 @@ export function DashboardPage(): JSX.Element {
           disabled={checkingMarket}
           onClick={marketTap.onClick}
           aria-label={marketTap.ariaLabel}
-          className={`tactile-btn inline-flex items-center justify-center gap-2 bg-turmeric px-4 text-xs font-extrabold text-ink ${marketTap.armedClassName}`}
+          className={`tactile-btn inline-flex items-center justify-center gap-2 bg-turmeric px-4 text-xs font-extrabold text-[#111111] ${marketTap.armedClassName}`}
         >
           <TrendingUp className="h-4 w-4" />
           {checkingMarket ? "Checking..." : "Check Market Prices"}
@@ -187,7 +189,7 @@ export function DashboardPage(): JSX.Element {
                 {marketResult.status === "ok" ? "Market Price Check" : "API Key Not Set"}
               </StatusTag>
               {marketResult.status === "ok" && (
-                <span className="text-xs font-bold text-neutral-600">
+                <span className="text-xs font-bold text-neutral-600 dark:text-[#A3ACBC]">
                   Checked {marketResult.checked_count} items
                 </span>
               )}
@@ -195,7 +197,7 @@ export function DashboardPage(): JSX.Element {
             <button
               type="button"
               onClick={() => setMarketResult(null)}
-              className="rounded border border-ink bg-cream px-2 py-0.5 text-[11px] font-extrabold"
+              className="rounded border border-ink bg-cream px-2 py-0.5 text-[11px] font-extrabold text-ink dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0]"
             >
               Dismiss
             </button>
@@ -205,25 +207,27 @@ export function DashboardPage(): JSX.Element {
               {marketResult.alerts.slice(0, 6).map((a) => (
                 <div
                   key={a.product_id}
-                  className="flex items-center justify-between gap-2 rounded-lg border-2 border-ink bg-cream px-3 py-2 text-xs"
+                  className="flex items-center justify-between gap-2 rounded-lg border-2 border-ink bg-cream px-3 py-2 text-xs dark:border-[#3E4656] dark:bg-[#242A35]"
                 >
                   <div className="min-w-0">
-                    <p className="truncate font-extrabold text-ink">{a.product_name}</p>
-                    <p className="text-[11px] font-semibold text-neutral-600">
+                    <p className="truncate font-extrabold text-ink dark:text-[#F8F6F0]">
+                      {a.product_name}
+                    </p>
+                    <p className="text-[11px] font-semibold text-neutral-600 dark:text-[#A3ACBC]">
                       {a.recommendation}
                     </p>
                   </div>
                   <div className="shrink-0 text-right num-mono">
-                    <p className="font-extrabold">
+                    <p className="font-extrabold text-ink dark:text-[#F8F6F0]">
                       {formatInr(a.current_price)} → {formatInr(a.estimated_market_mrp)}
                     </p>
                     <span
                       className={`inline-flex items-center gap-0.5 text-[10px] font-extrabold ${
                         a.direction === "up"
-                          ? "text-forest"
+                          ? "text-forest dark:text-[#4ADE80]"
                           : a.direction === "down"
-                          ? "text-vermilion"
-                          : "text-neutral-600"
+                          ? "text-vermilion dark:text-[#F87171]"
+                          : "text-neutral-600 dark:text-[#A3ACBC]"
                       }`}
                     >
                       {a.direction === "up" ? (
@@ -238,21 +242,25 @@ export function DashboardPage(): JSX.Element {
               ))}
             </div>
           ) : (
-            <p className="mt-2 text-xs font-bold text-ink">{marketResult.message}</p>
+            <p className="mt-2 text-xs font-bold text-ink dark:text-[#F8F6F0]">
+              {marketResult.message}
+            </p>
           )}
         </TactileCard>
       )}
 
       {error && (
         <TactileCard tone="vermilionSoft" className="p-4">
-          <p className="text-sm font-bold text-vermilion">{error}</p>
+          <p className="text-sm font-bold text-vermilion dark:text-[#F87171]">{error}</p>
         </TactileCard>
       )}
 
       {loading && !data ? (
         <TactileCard tone="white" className="flex items-center justify-center gap-2 p-8">
-          <RefreshCw className="h-5 w-5 animate-spin text-indigoDeep" />
-          <span className="text-sm font-bold text-ink">Loading live ledger...</span>
+          <RefreshCw className="h-5 w-5 animate-spin text-indigoDeep dark:text-[#60A5FA]" />
+          <span className="text-sm font-bold text-ink dark:text-[#F8F6F0]">
+            Loading live ledger...
+          </span>
         </TactileCard>
       ) : data ? (
         <>
@@ -263,35 +271,35 @@ export function DashboardPage(): JSX.Element {
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <p className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-ink">
+                <p className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#111111]">
                   <IndianRupee className="h-4 w-4" />
                   Net Profit ({period.toUpperCase()})
                 </p>
-                <p className="mt-1.5 text-3xl font-extrabold text-ink num-mono sm:text-4xl">
+                <p className="mt-1.5 text-3xl font-extrabold text-[#111111] num-mono sm:text-4xl">
                   {formatInr(data.pnl.net_profit)}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] font-extrabold num-mono">
-                  <span className="rounded border border-ink bg-white/80 px-2 py-0.5">
+                  <span className="rounded border border-[#111111] bg-white/85 px-2 py-0.5 text-[#111111]">
                     Sales: {formatInr(data.pnl.gross_sales)}
                   </span>
-                  <span className="rounded border border-ink bg-white/80 px-2 py-0.5">
+                  <span className="rounded border border-[#111111] bg-white/85 px-2 py-0.5 text-[#111111]">
                     COGS: {formatInr(data.pnl.cogs)}
                   </span>
-                  <span className="rounded border border-ink bg-red-100 px-2 py-0.5 text-vermilion">
+                  <span className="rounded border border-[#111111] bg-red-100 px-2 py-0.5 text-vermilion">
                     Spoilage: {formatInr(-data.pnl.wastage_loss)}
                   </span>
                 </div>
               </div>
 
-              <div className="rounded-xl border-2 border-ink bg-white p-3.5 shadow-tactile-sm">
-                <p className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-neutral-700">
-                  <Wallet className="h-4 w-4 text-forest" />
+              <div className="rounded-xl border-2 border-[#111111] bg-white p-3.5 shadow-tactile-sm dark:bg-[#1B1F27]">
+                <p className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-neutral-700 dark:text-[#A3ACBC]">
+                  <Wallet className="h-4 w-4 text-forest dark:text-[#4ADE80]" />
                   Galla Cash (Drawer)
                 </p>
-                <p className="mt-1 text-2xl font-extrabold text-forest num-mono">
+                <p className="mt-1 text-2xl font-extrabold text-forest num-mono dark:text-[#4ADE80]">
                   {formatInr(data.pnl.galla_cash)}
                 </p>
-                <p className="mt-0.5 text-[11px] font-semibold text-neutral-600 num-mono">
+                <p className="mt-0.5 text-[11px] font-semibold text-neutral-600 num-mono dark:text-[#A3ACBC]">
                   Opening: {formatInr(data.pnl.opening_cash)} • Bills: {data.pnl.bills_count}
                 </p>
               </div>
@@ -305,10 +313,10 @@ export function DashboardPage(): JSX.Element {
               className={`p-4 ${pulseActive ? "kpi-pulse-glow" : ""}`}
             >
               <StatusTag tone="forest">Cash Sales</StatusTag>
-              <p className="mt-2 text-2xl font-extrabold text-ink num-mono">
+              <p className="mt-2 text-2xl font-extrabold text-ink num-mono dark:text-[#4ADE80]">
                 {formatInr(data.pnl.cash_sales)}
               </p>
-              <p className="mt-0.5 text-xs font-semibold text-neutral-600">
+              <p className="mt-0.5 text-xs font-semibold text-neutral-600 dark:text-[#A3ACBC]">
                 Nagad bikri ({period})
               </p>
             </TactileCard>
@@ -318,10 +326,10 @@ export function DashboardPage(): JSX.Element {
               className={`p-4 ${pulseActive ? "kpi-pulse-glow" : ""}`}
             >
               <StatusTag tone="cobalt">UPI Sales</StatusTag>
-              <p className="mt-2 text-2xl font-extrabold text-ink num-mono">
+              <p className="mt-2 text-2xl font-extrabold text-ink num-mono dark:text-[#60A5FA]">
                 {formatInr(data.pnl.upi_sales)}
               </p>
-              <p className="mt-0.5 text-xs font-semibold text-neutral-600">
+              <p className="mt-0.5 text-xs font-semibold text-neutral-600 dark:text-[#A3ACBC]">
                 Digital QR / PhonePe
               </p>
             </TactileCard>
@@ -331,10 +339,10 @@ export function DashboardPage(): JSX.Element {
               className={`p-4 ${pulseActive ? "kpi-pulse-glow" : ""}`}
             >
               <StatusTag tone="vermilion">Total Udhaar Baaki</StatusTag>
-              <p className="mt-2 text-2xl font-extrabold text-vermilion num-mono">
+              <p className="mt-2 text-2xl font-extrabold text-vermilion num-mono dark:text-[#F87171]">
                 {formatInr(data.pnl.total_outstanding_udhaar)}
               </p>
-              <p className="mt-0.5 text-xs font-semibold text-neutral-600">
+              <p className="mt-0.5 text-xs font-semibold text-neutral-600 dark:text-[#A3ACBC]">
                 {data.alerts.udhaar_due_count} customers due • Credit ({period}):{" "}
                 <span className="num-mono">{formatInr(data.pnl.credit_sales)}</span>
               </p>
@@ -352,12 +360,12 @@ export function DashboardPage(): JSX.Element {
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Clock className="h-5 w-5 text-amber" />
-                  <h3 className="text-sm font-extrabold text-ink">
+                  <Clock className="h-5 w-5 text-amber dark:text-[#FBBF24]" />
+                  <h3 className="text-sm font-extrabold text-ink dark:text-[#F8F6F0]">
                     Expiring &amp; Low Stock Alerts
                   </h3>
                 </div>
-                <ArrowUpRight className="h-4 w-4 shrink-0 text-ink" />
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-ink dark:text-[#F8F6F0]" />
               </div>
               <div className="mt-2.5 flex flex-wrap gap-1.5">
                 <StatusTag tone="amber">
@@ -371,7 +379,7 @@ export function DashboardPage(): JSX.Element {
                 </StatusTag>
               </div>
               {data.alerts.low_stock_items.length > 0 && (
-                <p className="mt-2 text-xs font-bold text-neutral-700">
+                <p className="mt-2 text-xs font-bold text-neutral-700 dark:text-[#E2DDD0]">
                   Reorder:{" "}
                   {data.alerts.low_stock_items
                     .map((item) => `${item.name} (${item.sellable_qty} ${item.unit})`)
@@ -389,24 +397,24 @@ export function DashboardPage(): JSX.Element {
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <AlertTriangle className="h-5 w-5 text-vermilion" />
-                  <h3 className="text-sm font-extrabold text-ink">
+                  <AlertTriangle className="h-5 w-5 text-vermilion dark:text-[#F87171]" />
+                  <h3 className="text-sm font-extrabold text-ink dark:text-[#F8F6F0]">
                     Udhaar Due Reminders
                   </h3>
                 </div>
-                <ArrowUpRight className="h-4 w-4 shrink-0 text-ink" />
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-ink dark:text-[#F8F6F0]" />
               </div>
               <div className="mt-2.5 flex flex-col gap-1.5">
                 {data.alerts.due_customers.slice(0, 3).map((cust) => (
                   <div
                     key={cust.customer_id}
-                    className="flex items-center justify-between rounded-lg border border-ink bg-cream px-2.5 py-1.5 text-xs font-bold"
+                    className="flex items-center justify-between rounded-lg border border-ink bg-cream px-2.5 py-1.5 text-xs font-bold dark:border-[#3E4656] dark:bg-[#242A35] dark:text-[#F8F6F0]"
                   >
                     <span>
                       {cust.name}
                       {cust.relation_label ? ` (${cust.relation_label})` : ""}
                     </span>
-                    <span className="text-vermilion num-mono">
+                    <span className="text-vermilion num-mono dark:text-[#F87171]">
                       {formatInr(cust.outstanding_udhaar)}
                     </span>
                   </div>
@@ -418,8 +426,8 @@ export function DashboardPage(): JSX.Element {
           {data.alerts.expired_blocked_batches.length > 0 && (
             <TactileCard tone="vermilionSoft" className="flex items-center justify-between gap-3 p-3.5">
               <div className="flex items-center gap-2.5">
-                <PackageX className="h-5 w-5 shrink-0 text-vermilion" />
-                <p className="text-xs font-extrabold text-ink">
+                <PackageX className="h-5 w-5 shrink-0 text-vermilion dark:text-[#F87171]" />
+                <p className="text-xs font-extrabold text-ink dark:text-[#F8F6F0]">
                   {data.alerts.expired_blocked_batches
                     .map((b) => `${b.product_name} (${b.qty_remaining} ${b.unit}, expired ${b.expiry_date})`)
                     .join(" • ")}{" "}

@@ -4,6 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#FFFDF7" />
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem("dukaan_theme") === "dark") {
+            document.documentElement.classList.add("dark");
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute("content", "#111318");
+          }
+        } catch (e) {}
+      })();
+    </script>
     <meta
       name="description"
       content="DukaanAwaaz — Voice-first Indian retail ledger, FIFO batch inventory & Relative Khata PWA."
@@ -19,7 +30,7 @@
     />
     <title>DukaanAwaaz — Your Business, Your Voice</title>
   </head>
-  <body class="bg-cream text-ink antialiased">
+  <body class="bg-cream text-ink antialiased dark:bg-[#111318] dark:text-[#F8F6F0]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

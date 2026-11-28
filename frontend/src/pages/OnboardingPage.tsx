@@ -158,7 +158,7 @@ export function OnboardingPage(): JSX.Element {
           <button
             type="button"
             onClick={() => (step === 1 ? setStep(0) : navigate("/"))}
-            className="tactile-btn inline-flex items-center gap-2 bg-white px-4 py-2 text-sm font-extrabold text-ink"
+            className="tactile-btn inline-flex items-center gap-2 bg-white px-4 py-2 text-sm font-extrabold text-ink dark:bg-[#1B1F27] dark:text-[#F8F6F0]"
           >
             <ArrowLeft className="h-4 w-4" />
             {step === 1 ? "Screen 0 (Voice Assist)" : "Back to PIN"}
@@ -183,13 +183,13 @@ export function OnboardingPage(): JSX.Element {
                   <img
                     src="/icons/logo.png"
                     alt="DukaanAwaaz"
-                    className="h-12 w-12 rounded-xl border-2 border-ink bg-cream p-1"
+                    className="h-12 w-12 rounded-xl border-2 border-[#111111] bg-[#FFFDF7] p-1"
                   />
                   <div>
-                    <p className="text-xs font-extrabold uppercase tracking-wider text-ink">
+                    <p className="text-xs font-extrabold uppercase tracking-wider text-[#111111]">
                       Voice-First Welcome
                     </p>
-                    <h1 className="text-lg font-extrabold leading-snug text-ink sm:text-xl">
+                    <h1 className="text-lg font-extrabold leading-snug text-[#111111] sm:text-xl">
                       &ldquo;{GREETING_TEXT}&rdquo;
                     </h1>
                   </div>
@@ -198,7 +198,7 @@ export function OnboardingPage(): JSX.Element {
                   type="button"
                   onClick={() => speak(GREETING_TEXT)}
                   aria-label="Replay spoken greeting"
-                  className="tactile-btn inline-flex h-12 w-12 shrink-0 items-center justify-center bg-indigoDeep text-white"
+                  className="tactile-btn inline-flex h-12 w-12 shrink-0 items-center justify-center bg-indigoDeep text-white dark:border-[#000000]"
                 >
                   <Volume2 className="h-5 w-5" />
                 </button>
@@ -214,7 +214,9 @@ export function OnboardingPage(): JSX.Element {
                   speak("Bolkar Batao mode chalu. Ek baar dabane par sunayega, doosri baar dabane par kholega.");
                 }}
                 className={`tactile-btn flex min-h-[88px] flex-col items-start justify-center p-4 text-left ${
-                  bolkarBataoEnabled ? "bg-indigoDeep text-white" : "bg-white text-ink"
+                  bolkarBataoEnabled
+                    ? "bg-indigoDeep text-white dark:bg-[#2563EB]"
+                    : "bg-white text-ink dark:bg-[#1B1F27] dark:text-[#F8F6F0]"
                 }`}
               >
                 <div className="flex w-full items-center justify-between">
@@ -223,14 +225,14 @@ export function OnboardingPage(): JSX.Element {
                     🔊 Haan — Bolkar Batao Mode
                   </span>
                   {bolkarBataoEnabled && (
-                    <span className="rounded-md border border-ink bg-turmeric px-2 py-0.5 text-xs font-extrabold text-ink">
+                    <span className="rounded-md border border-[#111111] bg-turmeric px-2 py-0.5 text-xs font-extrabold text-[#111111]">
                       Selected
                     </span>
                   )}
                 </div>
                 <p
                   className={`mt-1.5 text-xs font-medium ${
-                    bolkarBataoEnabled ? "text-blue-100" : "text-neutral-600"
+                    bolkarBataoEnabled ? "text-blue-100" : "text-neutral-600 dark:text-[#A3ACBC]"
                   }`}
                 >
                   Ek baar dabane par sunayega, doosri baar dabane par kholega.
@@ -244,7 +246,9 @@ export function OnboardingPage(): JSX.Element {
                   speak("Seedha mode chuna gaya. Har button ek baar mein khulega.");
                 }}
                 className={`tactile-btn flex min-h-[88px] flex-col items-start justify-center p-4 text-left ${
-                  !bolkarBataoEnabled ? "bg-turmeric text-ink" : "bg-white text-ink"
+                  !bolkarBataoEnabled
+                    ? "bg-turmeric text-[#111111]"
+                    : "bg-white text-ink dark:bg-[#1B1F27] dark:text-[#F8F6F0]"
                 }`}
               >
                 <div className="flex w-full items-center justify-between">
@@ -253,12 +257,16 @@ export function OnboardingPage(): JSX.Element {
                     ⚡ Seedha Mode (Direct Tap)
                   </span>
                   {!bolkarBataoEnabled && (
-                    <span className="rounded-md border border-ink bg-ink px-2 py-0.5 text-xs font-extrabold text-turmeric">
+                    <span className="rounded-md border border-[#111111] bg-ink px-2 py-0.5 text-xs font-extrabold text-turmeric">
                       Selected
                     </span>
                   )}
                 </div>
-                <p className="mt-1.5 text-xs font-medium text-neutral-700">
+                <p
+                  className={`mt-1.5 text-xs font-medium ${
+                    !bolkarBataoEnabled ? "text-neutral-800" : "text-neutral-600 dark:text-[#A3ACBC]"
+                  }`}
+                >
                   Har button ek baar mein khulega.
                 </p>
               </button>
@@ -270,10 +278,10 @@ export function OnboardingPage(): JSX.Element {
             {/* Step-Learn Toggle */}
             <TactileCard tone="white" className="flex flex-wrap items-center justify-between gap-3 p-4">
               <div>
-                <h2 className="text-sm font-extrabold text-ink">
+                <h2 className="text-sm font-extrabold text-ink dark:text-[#F8F6F0]">
                   Step-Learn Guided Coach
                 </h2>
-                <p className="text-xs text-neutral-600">
+                <p className="text-xs text-neutral-600 dark:text-[#A3ACBC]">
                   3 chhote steps mein app chalana seekhein (Settings se kabhi bhi restart karein).
                 </p>
               </div>
@@ -283,7 +291,9 @@ export function OnboardingPage(): JSX.Element {
                 aria-checked={stepLearnEnabled}
                 onClick={() => setStepLearnEnabled(!stepLearnEnabled)}
                 className={`tactile-btn px-5 text-sm font-extrabold ${
-                  stepLearnEnabled ? "bg-forest text-white" : "bg-cream text-ink"
+                  stepLearnEnabled
+                    ? "bg-forest text-white"
+                    : "bg-cream text-ink dark:bg-[#242A35] dark:text-[#F8F6F0]"
                 }`}
               >
                 {stepLearnEnabled ? "ON" : "OFF"}
@@ -293,7 +303,7 @@ export function OnboardingPage(): JSX.Element {
             <button
               type="button"
               onClick={() => setStep(1)}
-              className="tactile-btn flex w-full items-center justify-center gap-2 bg-ink px-6 py-3.5 text-base font-extrabold text-turmeric"
+              className="tactile-btn flex w-full items-center justify-center gap-2 bg-ink px-6 py-3.5 text-base font-extrabold text-turmeric dark:bg-turmeric dark:text-[#111111]"
             >
               Next: Select Your Business ({selectedBusinesses.length})
               <ArrowRight className="h-5 w-5" />
@@ -307,11 +317,11 @@ export function OnboardingPage(): JSX.Element {
             <TactileCard tone="white" className="p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h1 className="flex items-center gap-2 text-lg font-extrabold text-ink">
-                    <Store className="h-5 w-5 text-indigoDeep" />
+                  <h1 className="flex items-center gap-2 text-lg font-extrabold text-ink dark:text-[#F8F6F0]">
+                    <Store className="h-5 w-5 text-indigoDeep dark:text-[#60A5FA]" />
                     Apni Dukaan Chunein (Combine 1 or More)
                   </h1>
-                  <p className="text-xs text-neutral-600">
+                  <p className="text-xs text-neutral-600 dark:text-[#A3ACBC]">
                     Hybrid shops supported — e.g. Kirana + Dairy + Bakery. Select all that apply!
                   </p>
                 </div>
@@ -327,7 +337,7 @@ export function OnboardingPage(): JSX.Element {
                       key={key}
                       type="button"
                       onClick={() => toggleBusiness(key)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-turmeric px-3 py-1.5 text-xs font-extrabold text-ink shadow-tactile-sm"
+                      className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-turmeric px-3 py-1.5 text-xs font-extrabold text-[#111111] shadow-tactile-sm dark:border-[#000000]"
                     >
                       <Check className="h-3.5 w-3.5" />
                       {found ? found.label : key}
@@ -339,13 +349,13 @@ export function OnboardingPage(): JSX.Element {
               {/* Search + Custom + Add Business */}
               <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
                 <div className="relative">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500 dark:text-[#A3ACBC]" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search Kirana, Medical, Bakery, Tailor..."
-                    className="h-12 w-full rounded-xl border-2 border-ink bg-cream pl-9 pr-3 text-sm font-semibold text-ink"
+                    className="h-12 w-full rounded-xl border-2 border-ink bg-cream pl-9 pr-3 text-sm font-semibold text-ink dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0] dark:placeholder:text-[#A3ACBC]"
                   />
                 </div>
                 <div className="flex gap-2">
@@ -360,12 +370,12 @@ export function OnboardingPage(): JSX.Element {
                       }
                     }}
                     placeholder="+ Add custom business (e.g. Furniture)"
-                    className="h-12 flex-1 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-semibold text-ink"
+                    className="h-12 flex-1 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-semibold text-ink dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0] dark:placeholder:text-[#A3ACBC]"
                   />
                   <button
                     type="button"
                     onClick={handleAddCustomBusiness}
-                    className="tactile-btn inline-flex items-center gap-1 bg-indigoDeep px-3.5 text-xs font-extrabold text-white"
+                    className="tactile-btn inline-flex items-center gap-1 bg-indigoDeep px-3.5 text-xs font-extrabold text-white dark:bg-[#2563EB]"
                   >
                     <Plus className="h-4 w-4" />
                     Add
@@ -376,7 +386,7 @@ export function OnboardingPage(): JSX.Element {
               {/* Searchable 28-Preset Grid */}
               <div className="mt-4 grid max-h-[300px] grid-cols-1 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3">
                 {loadingPresets && presets.length === 0 ? (
-                  <p className="col-span-full py-6 text-center text-sm font-bold text-neutral-600">
+                  <p className="col-span-full py-6 text-center text-sm font-bold text-neutral-600 dark:text-[#A3ACBC]">
                     Loading Indian business presets...
                   </p>
                 ) : (
@@ -387,10 +397,10 @@ export function OnboardingPage(): JSX.Element {
                         key={preset.key}
                         type="button"
                         onClick={() => toggleBusiness(preset.key)}
-                        className={`flex min-h-[76px] flex-col items-start justify-between rounded-xl border-2 border-ink p-3 text-left transition-transform active:translate-y-0.5 ${
+                        className={`flex min-h-[76px] flex-col items-start justify-between rounded-xl border-2 border-ink p-3 text-left transition-transform active:translate-y-0.5 dark:border-[#E2DDD0] ${
                           selected
-                            ? "bg-turmeric text-ink shadow-tactile-sm"
-                            : "bg-cream text-ink hover:bg-white"
+                            ? "bg-turmeric text-[#111111] shadow-tactile-sm"
+                            : "bg-cream text-ink hover:bg-white dark:bg-[#242A35] dark:text-[#F8F6F0] dark:hover:bg-[#2D3543]"
                         }`}
                       >
                         <div className="flex w-full items-start justify-between gap-2">
@@ -398,13 +408,21 @@ export function OnboardingPage(): JSX.Element {
                             <p className="text-xs font-extrabold leading-tight">
                               {preset.label}
                             </p>
-                            <p className="text-[11px] font-semibold text-neutral-700">
+                            <p
+                              className={`text-[11px] font-semibold ${
+                                selected ? "text-neutral-800" : "text-neutral-700 dark:text-[#A3ACBC]"
+                              }`}
+                            >
                               {preset.hindi_label}
                             </p>
                           </div>
-                          {selected && <Check className="h-4 w-4 shrink-0 text-ink" />}
+                          {selected && <Check className="h-4 w-4 shrink-0 text-[#111111]" />}
                         </div>
-                        <p className="mt-1.5 line-clamp-1 text-[10px] font-medium text-neutral-600">
+                        <p
+                          className={`mt-1.5 line-clamp-1 text-[10px] font-medium ${
+                            selected ? "text-neutral-800" : "text-neutral-600 dark:text-[#A3ACBC]"
+                          }`}
+                        >
                           {preset.sample_items.slice(0, 3).join(" • ")}
                         </p>
                       </button>
@@ -416,32 +434,36 @@ export function OnboardingPage(): JSX.Element {
 
             {/* Shop Profile & Opening Galla Cash + Optional Custom PIN */}
             <TactileCard tone="white" className="p-5">
-              <h2 className="text-base font-extrabold text-ink">
+              <h2 className="text-base font-extrabold text-ink dark:text-[#F8F6F0]">
                 Shop Details &amp; Opening Galla Cash
               </h2>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 <label className="flex flex-col gap-1">
-                  <span className="text-xs font-extrabold text-neutral-700">Shop Name</span>
+                  <span className="text-xs font-extrabold text-neutral-700 dark:text-[#A3ACBC]">
+                    Shop Name
+                  </span>
                   <input
                     type="text"
                     value={shopName}
                     onChange={(e) => setShopName(e.target.value)}
-                    className="h-12 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold text-ink"
+                    className="h-12 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold text-ink dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0]"
                   />
                 </label>
 
                 <label className="flex flex-col gap-1">
-                  <span className="text-xs font-extrabold text-neutral-700">Owner Name</span>
+                  <span className="text-xs font-extrabold text-neutral-700 dark:text-[#A3ACBC]">
+                    Owner Name
+                  </span>
                   <input
                     type="text"
                     value={ownerName}
                     onChange={(e) => setOwnerName(e.target.value)}
-                    className="h-12 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold text-ink"
+                    className="h-12 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold text-ink dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0]"
                   />
                 </label>
 
                 <label className="flex flex-col gap-1">
-                  <span className="text-xs font-extrabold text-neutral-700">
+                  <span className="text-xs font-extrabold text-neutral-700 dark:text-[#A3ACBC]">
                     Opening Galla Cash (₹)
                   </span>
                   <input
@@ -449,12 +471,12 @@ export function OnboardingPage(): JSX.Element {
                     min="0"
                     value={openingCash}
                     onChange={(e) => setOpeningCash(e.target.value)}
-                    className="h-12 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold text-ink num-mono"
+                    className="h-12 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold text-ink num-mono dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0]"
                   />
                 </label>
 
                 <label className="flex flex-col gap-1">
-                  <span className="text-xs font-extrabold text-neutral-700">
+                  <span className="text-xs font-extrabold text-neutral-700 dark:text-[#A3ACBC]">
                     Custom 4-Digit PIN (Optional — default stays 1234)
                   </span>
                   <input
@@ -464,7 +486,7 @@ export function OnboardingPage(): JSX.Element {
                     value={customPin}
                     onChange={(e) => setCustomPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
                     placeholder="Keep 1234 or enter new 4-digit PIN"
-                    className="h-12 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold text-ink num-mono"
+                    className="h-12 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold text-ink num-mono dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0] dark:placeholder:text-[#A3ACBC]"
                   />
                 </label>
               </div>
@@ -472,7 +494,7 @@ export function OnboardingPage(): JSX.Element {
               {saveError && (
                 <p
                   role="alert"
-                  className="mt-3 rounded-lg border-2 border-ink bg-red-50 px-3 py-2 text-xs font-bold text-vermilion"
+                  className="mt-3 rounded-lg border-2 border-ink bg-red-50 px-3 py-2 text-xs font-bold text-vermilion dark:border-[#F87171] dark:bg-[#450A0A] dark:text-[#F87171]"
                 >
                   {saveError}
                 </p>

@@ -139,17 +139,17 @@ export function TranslatePage(): JSX.Element {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h2 className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-ink">
-          <Languages className="h-5 w-5 text-indigoDeep" />
+        <h2 className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-ink dark:text-[#F8F6F0]">
+          <Languages className="h-5 w-5 text-indigoDeep dark:text-[#60A5FA]" />
           Bol-Chaal Two-Way Pan-India Translator
         </h2>
-        <p className="text-xs font-semibold text-neutral-600">
+        <p className="text-xs font-semibold text-neutral-600 dark:text-[#A3ACBC]">
           Top: Customer speaks → Your language • Bottom: You speak → Customer’s language (HD /api/tts replay)
         </p>
       </div>
 
       {micError && (
-        <div className="rounded-xl border-2 border-ink bg-amber-100 px-3.5 py-2.5 text-xs font-bold text-ink">
+        <div className="rounded-xl border-2 border-ink bg-amber-100 px-3.5 py-2.5 text-xs font-bold text-ink dark:border-[#FBBF24] dark:bg-[#451A03] dark:text-[#FBBF24]">
           {micError}
         </div>
       )}
@@ -162,7 +162,7 @@ export function TranslatePage(): JSX.Element {
             value={customerLang}
             onChange={(e) => setCustomerLang(e.target.value)}
             aria-label="Customer language"
-            className="h-10 rounded-xl border-2 border-ink bg-cream px-3 text-xs font-extrabold text-ink"
+            className="h-10 rounded-xl border-2 border-ink bg-cream px-3 text-xs font-extrabold text-ink dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0]"
           >
             {PAN_INDIA_LANGUAGES.map((lang) => (
               <option key={lang.code} value={lang.code}>
@@ -178,7 +178,7 @@ export function TranslatePage(): JSX.Element {
             value={customerInput}
             onChange={(e) => setCustomerInput(e.target.value)}
             placeholder="Customer says (or tap Mic)..."
-            className="h-12 min-w-0 flex-1 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold text-ink"
+            className="h-12 min-w-0 flex-1 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold text-ink dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0] dark:placeholder:text-[#A3ACBC]"
           />
           <button
             type="button"
@@ -201,22 +201,22 @@ export function TranslatePage(): JSX.Element {
             disabled={loadingSide === "customer" || !customerInput.trim()}
             onClick={customerTranslateTap.onClick}
             aria-label={customerTranslateTap.ariaLabel}
-            className={`tactile-btn bg-ink px-4 text-xs font-extrabold text-turmeric ${customerTranslateTap.armedClassName}`}
+            className={`tactile-btn bg-ink px-4 text-xs font-extrabold text-turmeric dark:bg-turmeric dark:text-[#111111] ${customerTranslateTap.armedClassName}`}
           >
             {loadingSide === "customer" ? "..." : "Translate"}
           </button>
         </div>
 
         {customerResult && (
-          <div className="mt-3 rounded-xl border-2 border-ink bg-cream p-3">
+          <div className="mt-3 rounded-xl border-2 border-ink bg-cream p-3 dark:border-[#3E4656] dark:bg-[#242A35]">
             {customerResult.status === "ok" ? (
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="text-base font-extrabold text-ink">
+                  <p className="text-base font-extrabold text-ink dark:text-[#F8F6F0]">
                     {customerResult.translated_text}
                   </p>
                   {customerResult.transliteration && (
-                    <p className="mt-0.5 text-xs font-semibold text-neutral-600">
+                    <p className="mt-0.5 text-xs font-semibold text-neutral-600 dark:text-[#A3ACBC]">
                       {customerResult.transliteration}
                     </p>
                   )}
@@ -228,13 +228,13 @@ export function TranslatePage(): JSX.Element {
                       language: customerResult.tts_lang_code,
                     })
                   }
-                  className="tactile-btn inline-flex h-10 w-10 shrink-0 items-center justify-center bg-white text-ink"
+                  className="tactile-btn inline-flex h-10 w-10 shrink-0 items-center justify-center bg-white text-ink dark:bg-[#1B1F27] dark:text-[#F8F6F0]"
                 >
                   <Volume2 className="h-4 w-4" />
                 </button>
               </div>
             ) : (
-              <p className="text-xs font-extrabold text-ink">
+              <p className="text-xs font-extrabold text-ink dark:text-[#F8F6F0]">
                 <StatusTag tone="amber" className="mr-2">
                   API Key Not Set
                 </StatusTag>
@@ -253,7 +253,7 @@ export function TranslatePage(): JSX.Element {
             value={shopkeeperLang}
             onChange={(e) => setShopkeeperLang(e.target.value)}
             aria-label="Shopkeeper language"
-            className="h-10 rounded-xl border-2 border-ink bg-white px-3 text-xs font-extrabold text-ink"
+            className="h-10 rounded-xl border-2 border-[#111111] bg-white px-3 text-xs font-extrabold text-[#111111] dark:bg-[#1B1F27] dark:text-[#F8F6F0]"
           >
             {PAN_INDIA_LANGUAGES.map((lang) => (
               <option key={lang.code} value={lang.code}>
@@ -269,13 +269,13 @@ export function TranslatePage(): JSX.Element {
             value={shopkeeperInput}
             onChange={(e) => setShopkeeperInput(e.target.value)}
             placeholder="Shopkeeper speaks (e.g. Aapka kul bill ₹50 hua)..."
-            className="h-12 min-w-0 flex-1 rounded-xl border-2 border-ink bg-white px-3 text-sm font-bold text-ink"
+            className="h-12 min-w-0 flex-1 rounded-xl border-2 border-[#111111] bg-white px-3 text-sm font-bold text-[#111111] dark:bg-[#1B1F27] dark:text-[#F8F6F0] dark:placeholder:text-[#A3ACBC]"
           />
           <button
             type="button"
             onClick={() => void toggleMicForSide("shopkeeper")}
             aria-label="Record shopkeeper voice"
-            className={`tactile-btn inline-flex h-12 w-12 shrink-0 items-center justify-center ${
+            className={`tactile-btn inline-flex h-12 w-12 shrink-0 items-center justify-center dark:border-[#000000] ${
               recordingSide === "shopkeeper"
                 ? "bg-vermilion text-white"
                 : "bg-indigoDeep text-white"
@@ -292,7 +292,7 @@ export function TranslatePage(): JSX.Element {
             disabled={loadingSide === "shopkeeper" || !shopkeeperInput.trim()}
             onClick={shopTranslateTap.onClick}
             aria-label={shopTranslateTap.ariaLabel}
-            className={`tactile-btn bg-ink px-4 text-xs font-extrabold text-turmeric ${shopTranslateTap.armedClassName}`}
+            className={`tactile-btn bg-ink px-4 text-xs font-extrabold text-turmeric dark:border-[#000000] ${shopTranslateTap.armedClassName}`}
           >
             {loadingSide === "shopkeeper" ? "..." : "Speak to Customer"}
           </button>
@@ -305,7 +305,7 @@ export function TranslatePage(): JSX.Element {
               key={phrase}
               type="button"
               onClick={() => setShopkeeperInput(phrase)}
-              className="rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink hover:bg-cream"
+              className="rounded-lg border-2 border-[#111111] bg-white px-2.5 py-1 text-xs font-bold text-[#111111] hover:bg-cream dark:bg-[#1B1F27] dark:text-[#F8F6F0] dark:hover:bg-[#242A35]"
             >
               {phrase}
             </button>
@@ -321,9 +321,9 @@ export function TranslatePage(): JSX.Element {
                   setShopkeeperInput(announcement);
                   void runTranslation("shopkeeper", announcement, shopkeeperLang, customerLang);
                 }}
-                className="inline-flex items-center gap-1 rounded-lg border-2 border-ink bg-amber-100 px-2.5 py-1 text-xs font-extrabold text-ink"
+                className="inline-flex items-center gap-1 rounded-lg border-2 border-[#111111] bg-amber-100 px-2.5 py-1 text-xs font-extrabold text-[#111111] dark:bg-[#451A03] dark:text-[#FBBF24]"
               >
-                <Tag className="h-3 w-3 text-vermilion" />
+                <Tag className="h-3 w-3 text-vermilion dark:text-[#F87171]" />
                 <Sparkles className="h-3 w-3" />
                 Announce {offer.product_name} Offer
               </button>
@@ -332,15 +332,15 @@ export function TranslatePage(): JSX.Element {
         </div>
 
         {shopkeeperResult && (
-          <div className="mt-3 rounded-xl border-2 border-ink bg-white p-3">
+          <div className="mt-3 rounded-xl border-2 border-[#111111] bg-white p-3 dark:bg-[#1B1F27]">
             {shopkeeperResult.status === "ok" ? (
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="text-lg font-extrabold text-ink">
+                  <p className="text-lg font-extrabold text-ink dark:text-[#F8F6F0]">
                     {shopkeeperResult.translated_text}
                   </p>
                   {shopkeeperResult.transliteration && (
-                    <p className="mt-0.5 text-xs font-semibold text-neutral-600">
+                    <p className="mt-0.5 text-xs font-semibold text-neutral-600 dark:text-[#A3ACBC]">
                       {shopkeeperResult.transliteration}
                     </p>
                   )}
@@ -352,14 +352,14 @@ export function TranslatePage(): JSX.Element {
                       language: shopkeeperResult.tts_lang_code,
                     })
                   }
-                  className="tactile-btn inline-flex items-center gap-1.5 bg-turmeric px-3 text-xs font-extrabold text-ink"
+                  className="tactile-btn inline-flex items-center gap-1.5 bg-turmeric px-3 text-xs font-extrabold text-[#111111]"
                 >
                   <Volume2 className="h-4 w-4" />
                   Replay
                 </button>
               </div>
             ) : (
-              <p className="text-xs font-extrabold text-ink">
+              <p className="text-xs font-extrabold text-ink dark:text-[#F8F6F0]">
                 <StatusTag tone="amber" className="mr-2">
                   API Key Not Set
                 </StatusTag>

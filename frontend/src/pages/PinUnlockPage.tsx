@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Delete, KeyRound, Lock, ShieldCheck, Sparkles } from "lucide-react";
+import { Delete, KeyRound, Lock, Moon, ShieldCheck, Sparkles, Sun } from "lucide-react";
 import { KeylessBanner } from "../components/KeylessBanner";
 import { StatusTag } from "../components/StatusTag";
 import { TactileCard } from "../components/TactileCard";
 import { useAudioAssist } from "../context/AudioAssistContext";
 import { useShop } from "../context/ShopContext";
+import { useTheme } from "../context/ThemeContext";
+import { useTapToSpeak } from "../hooks/useTapToSpeak";
 import { ApiError } from "../lib/api";
 
 const KEYPAD_ROWS: readonly (readonly string[])[] = [
@@ -19,6 +21,7 @@ export function PinUnlockPage(): JSX.Element {
   const navigate = useNavigate();
   const { shop, systemStatus, unlockWithPin, backendError, reloadShopAndStatus } = useShop();
   const { speak } = useAudioAssist();
+  const { isDark, toggleTheme } = useTheme();
 
   const [pin, setPin] = useState<string>("");
   const [submitting, setSubmitting] = useState<boolean>(false);
@@ -27,6 +30,12 @@ export function PinUnlockPage(): JSX.Element {
 
   const demoPin = systemStatus?.demo_pin ?? "1234";
   const shopName = shop?.name ?? systemStatus?.demo_shop_name ?? "Gupta Kirana Store";
+
+  const themeTap = useTapToSpeak({
+    id: "pin-toggle-theme",
+    spokenLabel: isDark ? "Light Ledger mode chalu karein" : "Dark mode chalu karein",
+    onAction: toggleTheme,
+  });
 
   const submitPin = useCallback(
     async (candidatePin: string) => {
@@ -110,17 +119,39 @@ export function PinUnlockPage(): JSX.Element {
   return (
     <div className="ledger-grid-bg min-h-screen w-full px-4 py-6 sm:py-10">
       <div className="mx-auto flex w-full max-w-md flex-col gap-4">
+        {/* Top-right Dark Mode / Light Mode Toggle before unlocking */}
+        <div className="flex items-center justify-end">
+          <button
+            type="button"
+            onClick={themeTap.onClick}
+            aria-label={themeTap.ariaLabel}
+            className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border-2 border-ink bg-white px-3.5 text-xs font-extrabold text-ink shadow-tactile-sm hover:bg-turmeric dark:border-[#E2DDD0] dark:bg-[#1B1F27] dark:text-[#F8F6F0] dark:hover:bg-turmeric dark:hover:text-[#111111] ${themeTap.armedClassName}`}
+          >
+            {isDark ? (
+              <>
+                <Sun className="h-4 w-4 text-turmeric" />
+                <span>Light Ledger</span>
+              </>
+            ) : (
+              <>
+                <Moon className="h-4 w-4 text-indigoDeep" />
+                <span>Night Mode</span>
+              </>
+            )}
+          </button>
+        </div>
+
         <KeylessBanner />
 
         {backendError && (
           <TactileCard tone="vermilionSoft" className="p-3.5">
-            <p className="text-xs font-bold text-vermilion">
+            <p className="text-xs font-bold text-vermilion dark:text-[#F87171]">
               Backend offline: {backendError}
             </p>
             <button
               type="button"
               onClick={() => void reloadShopAndStatus()}
-              className="mt-2 rounded-lg border-2 border-ink bg-white px-3 py-1.5 text-xs font-extrabold shadow-tactile-sm"
+              className="mt-2 rounded-lg border-2 border-ink bg-white px-3 py-1.5 text-xs font-extrabold text-ink shadow-tactile-sm dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0]"
             >
               Retry Connection
             </button>
@@ -130,7 +161,7 @@ export function PinUnlockPage(): JSX.Element {
         <TactileCard tone="white" className="p-5 sm:p-6">
           {/* Header with uploaded brand logo */}
           <div className="flex flex-col items-center text-center">
-            <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border-2 border-ink bg-cream p-1.5 shadow-tactile">
+            <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border-2 border-ink bg-[#FFFDF7] p-1.5 shadow-tactile dark:border-[#E2DDD0]">
               <img
                 src="/icons/logo.png"
                 alt="DukaanAwaaz Logo"
@@ -145,11 +176,11 @@ export function PinUnlockPage(): JSX.Element {
               </StatusTag>
             </div>
 
-            <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight text-ink">
+            <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight text-ink dark:text-[#F8F6F0]">
               DukaanAwaaz
             </h1>
-            <p className="text-sm font-bold text-neutral-700">{shopName}</p>
-            <p className="mt-0.5 text-xs text-neutral-600">
+            <p className="text-sm font-bold text-neutral-700 dark:text-[#E2DDD0]">{shopName}</p>
+            <p className="mt-0.5 text-xs text-neutral-600 dark:text-[#A3ACBC]">
               Apna 4-digit Owner PIN daalein • Enter Owner PIN
             </p>
           </div>
@@ -164,8 +195,10 @@ export function PinUnlockPage(): JSX.Element {
               return (
                 <div
                   key={idx}
-                  className={`flex h-14 w-14 items-center justify-center rounded-xl border-2 border-ink text-2xl font-bold num-mono shadow-tactile-sm transition-colors ${
-                    filled ? "bg-turmeric text-ink" : "bg-cream text-neutral-400"
+                  className={`flex h-14 w-14 items-center justify-center rounded-xl border-2 border-ink text-2xl font-bold num-mono shadow-tactile-sm transition-colors dark:border-[#E2DDD0] ${
+                    filled
+                      ? "bg-turmeric text-[#111111]"
+                      : "bg-cream text-neutral-400 dark:bg-[#242A35] dark:text-[#6B7280]"
                   }`}
                 >
                   {filled ? "●" : "•"}
@@ -177,7 +210,7 @@ export function PinUnlockPage(): JSX.Element {
           {errorMsg && (
             <p
               role="alert"
-              className="mt-3 rounded-lg border-2 border-ink bg-red-50 px-3 py-2 text-center text-xs font-bold text-vermilion"
+              className="mt-3 rounded-lg border-2 border-ink bg-red-50 px-3 py-2 text-center text-xs font-bold text-vermilion dark:border-[#F87171] dark:bg-[#450A0A] dark:text-[#F87171]"
             >
               {errorMsg}
             </p>
@@ -193,7 +226,7 @@ export function PinUnlockPage(): JSX.Element {
                     type="button"
                     onClick={handleClear}
                     disabled={submitting}
-                    className="tactile-btn flex h-14 items-center justify-center bg-cream text-xs font-extrabold uppercase tracking-wider text-ink"
+                    className="tactile-btn flex h-14 items-center justify-center bg-cream text-xs font-extrabold uppercase tracking-wider text-ink dark:bg-[#111318] dark:text-[#A3ACBC]"
                   >
                     Clear
                   </button>
@@ -207,7 +240,7 @@ export function PinUnlockPage(): JSX.Element {
                     onClick={handleBackspace}
                     disabled={submitting}
                     aria-label="Backspace"
-                    className="tactile-btn flex h-14 items-center justify-center bg-cream text-ink"
+                    className="tactile-btn flex h-14 items-center justify-center bg-cream text-ink dark:bg-[#111318] dark:text-[#F8F6F0]"
                   >
                     <Delete className="h-5 w-5" />
                   </button>
@@ -219,7 +252,7 @@ export function PinUnlockPage(): JSX.Element {
                   type="button"
                   onClick={() => handleDigit(key)}
                   disabled={submitting}
-                  className="tactile-btn flex h-14 items-center justify-center bg-white text-xl font-extrabold text-ink num-mono"
+                  className="tactile-btn flex h-14 items-center justify-center bg-white text-xl font-extrabold text-ink num-mono dark:bg-[#242A35] dark:text-[#F8F6F0]"
                 >
                   {key}
                 </button>
@@ -228,7 +261,7 @@ export function PinUnlockPage(): JSX.Element {
           </div>
 
           {submitting && (
-            <p className="mt-3 text-center text-xs font-bold text-indigoDeep">
+            <p className="mt-3 text-center text-xs font-bold text-indigoDeep dark:text-[#60A5FA]">
               PIN verify ho raha hai...
             </p>
           )}
@@ -238,25 +271,25 @@ export function PinUnlockPage(): JSX.Element {
         <TactileCard tone="turmeric" className="p-4">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-ink">
+              <p className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-[#111111]">
                 <KeyRound className="h-4 w-4" />
                 Evaluator &amp; Demo Quick Unlock
               </p>
-              <p className="mt-1 text-sm font-extrabold text-ink">
+              <p className="mt-1 text-sm font-extrabold text-[#111111]">
                 Demo Shop: {shopName} • Demo PIN:{" "}
-                <span className="rounded border border-ink bg-white px-1.5 py-0.5 num-mono">
+                <span className="rounded border border-[#111111] bg-white px-1.5 py-0.5 text-[#111111] num-mono">
                   {demoPin}
                 </span>
               </p>
             </div>
-            <Lock className="h-5 w-5 shrink-0 text-ink" />
+            <Lock className="h-5 w-5 shrink-0 text-[#111111]" />
           </div>
 
           <button
             type="button"
             onClick={handleFillDemoPin}
             disabled={submitting}
-            className="tactile-btn mt-3 flex w-full items-center justify-center gap-2 bg-ink px-4 py-3 text-sm font-extrabold text-turmeric"
+            className="tactile-btn mt-3 flex w-full items-center justify-center gap-2 bg-ink px-4 py-3 text-sm font-extrabold text-turmeric dark:border-[#000000]"
           >
             <KeyRound className="h-4 w-4" />
             Fill Demo PIN ({demoPin})
@@ -267,9 +300,9 @@ export function PinUnlockPage(): JSX.Element {
         <button
           type="button"
           onClick={() => navigate("/onboarding")}
-          className="tactile-btn flex w-full items-center justify-center gap-2 bg-white px-4 py-3 text-sm font-extrabold text-ink"
+          className="tactile-btn flex w-full items-center justify-center gap-2 bg-white px-4 py-3 text-sm font-extrabold text-ink dark:bg-[#1B1F27] dark:text-[#F8F6F0]"
         >
-          <Sparkles className="h-4 w-4 text-indigoDeep" />
+          <Sparkles className="h-4 w-4 text-indigoDeep dark:text-turmeric" />
           + Setup New Shop / Accessibility Wizard
         </button>
       </div>

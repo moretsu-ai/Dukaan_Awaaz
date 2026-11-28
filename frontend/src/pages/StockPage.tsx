@@ -179,10 +179,10 @@ export function StockPage(): JSX.Element {
       {/* 1. Top Page Header & Primary Actions (container-safe vertical stack) */}
       <div className="flex min-w-0 flex-col gap-3">
         <div className="min-w-0">
-          <h2 className="break-words text-xl font-extrabold tracking-tight text-ink">
+          <h2 className="break-words text-xl font-extrabold tracking-tight text-ink dark:text-[#F8F6F0]">
             FIFO Stock, Clearance &amp; Suppliers
           </h2>
-          <p className="text-xs font-semibold text-neutral-600">
+          <p className="text-xs font-semibold text-neutral-600 dark:text-[#A3ACBC]">
             Earliest expiry &amp; oldest batch sell first (5 old + 20 new)
           </p>
         </div>
@@ -192,7 +192,7 @@ export function StockPage(): JSX.Element {
             type="button"
             onClick={scanPacketTap.onClick}
             aria-label={scanPacketTap.ariaLabel}
-            className={`tactile-btn inline-flex min-h-[48px] flex-1 basis-[150px] items-center justify-center gap-1.5 bg-indigoDeep px-3.5 text-xs font-extrabold text-white ${scanPacketTap.armedClassName}`}
+            className={`tactile-btn inline-flex min-h-[48px] flex-1 basis-[150px] items-center justify-center gap-1.5 bg-indigoDeep px-3.5 text-xs font-extrabold text-white dark:bg-[#2563EB] ${scanPacketTap.armedClassName}`}
           >
             <Camera className="h-4 w-4 shrink-0 text-turmeric" />
             <span className="truncate">3-Mode Scanner</span>
@@ -202,7 +202,7 @@ export function StockPage(): JSX.Element {
             type="button"
             onClick={scanBillTap.onClick}
             aria-label={scanBillTap.ariaLabel}
-            className={`tactile-btn inline-flex min-h-[48px] flex-1 basis-[150px] items-center justify-center gap-1.5 bg-turmeric px-3.5 text-xs font-extrabold text-ink ${scanBillTap.armedClassName}`}
+            className={`tactile-btn inline-flex min-h-[48px] flex-1 basis-[150px] items-center justify-center gap-1.5 bg-turmeric px-3.5 text-xs font-extrabold text-[#111111] ${scanBillTap.armedClassName}`}
           >
             <Plus className="h-4 w-4 shrink-0" />
             <span className="truncate">Bulk Restock Bill</span>
@@ -211,15 +211,15 @@ export function StockPage(): JSX.Element {
       </div>
 
       {/* 2. Sub-Tab Bar (wrapping container so count pills never squeeze or overlap) */}
-      <div className="flex w-full flex-wrap gap-2 rounded-xl border-2 border-ink bg-white p-1.5 shadow-tactile-sm">
+      <div className="flex w-full flex-wrap gap-2 rounded-xl border-2 border-ink bg-white p-1.5 shadow-tactile-sm dark:border-[#E2DDD0] dark:bg-[#1B1F27]">
         <button
           type="button"
           onClick={allTabTap.onClick}
           aria-label={allTabTap.ariaLabel}
           className={`inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-extrabold ${
             tab === "all"
-              ? "border-2 border-ink bg-turmeric text-ink"
-              : "border-2 border-transparent text-neutral-700 hover:bg-cream"
+              ? "border-2 border-ink bg-turmeric text-[#111111] dark:border-[#000000]"
+              : "border-2 border-transparent text-neutral-700 hover:bg-cream dark:text-[#A3ACBC] dark:hover:bg-[#242A35] dark:hover:text-[#F8F6F0]"
           } ${allTabTap.armedClassName}`}
         >
           <span>All Stock</span>
@@ -236,12 +236,12 @@ export function StockPage(): JSX.Element {
           aria-label={expiringTabTap.ariaLabel}
           className={`inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-extrabold ${
             tab === "expiring"
-              ? "border-2 border-ink bg-turmeric text-ink"
-              : "border-2 border-transparent text-neutral-700 hover:bg-cream"
+              ? "border-2 border-ink bg-turmeric text-[#111111] dark:border-[#000000]"
+              : "border-2 border-transparent text-neutral-700 hover:bg-cream dark:text-[#A3ACBC] dark:hover:bg-[#242A35] dark:hover:text-[#F8F6F0]"
           } ${expiringTabTap.armedClassName}`}
         >
           <span>Expiring &amp; Offers</span>
-          <span className="rounded bg-amber px-1.5 py-0.5 text-[10px] text-ink num-mono">
+          <span className="rounded bg-amber px-1.5 py-0.5 text-[10px] text-[#111111] num-mono">
             {expiringTotalCount}
           </span>
         </button>
@@ -252,8 +252,8 @@ export function StockPage(): JSX.Element {
           aria-label={reorderTabTap.ariaLabel}
           className={`inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-extrabold ${
             tab === "reorder"
-              ? "border-2 border-ink bg-turmeric text-ink"
-              : "border-2 border-transparent text-neutral-700 hover:bg-cream"
+              ? "border-2 border-ink bg-turmeric text-[#111111] dark:border-[#000000]"
+              : "border-2 border-transparent text-neutral-700 hover:bg-cream dark:text-[#A3ACBC] dark:hover:bg-[#242A35] dark:hover:text-[#F8F6F0]"
           } ${reorderTabTap.armedClassName}`}
         >
           <span>Reorder &amp; Suppliers</span>
@@ -264,7 +264,7 @@ export function StockPage(): JSX.Element {
       </div>
 
       {actionBanner && (
-        <div className="break-words rounded-xl border-2 border-ink bg-turmeric/40 px-4 py-2.5 text-xs font-extrabold text-ink">
+        <div className="break-words rounded-xl border-2 border-ink bg-turmeric/40 px-4 py-2.5 text-xs font-extrabold text-ink dark:border-[#FBBF24] dark:bg-[#451A03] dark:text-[#FBBF24]">
           {actionBanner}
         </div>
       )}
@@ -294,20 +294,20 @@ export function StockPage(): JSX.Element {
                     {/* Band 1: Title + Price & Total Qty Badge */}
                     <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
-                        <h3 className="flex min-w-0 items-start gap-1.5 text-base font-extrabold leading-snug text-ink">
-                          <Package className="mt-0.5 h-4 w-4 shrink-0 text-indigoDeep" />
+                        <h3 className="flex min-w-0 items-start gap-1.5 text-base font-extrabold leading-snug text-ink dark:text-[#F8F6F0]">
+                          <Package className="mt-0.5 h-4 w-4 shrink-0 text-indigoDeep dark:text-[#60A5FA]" />
                           <span className="min-w-0 break-words">{prod.name}</span>
                         </h3>
-                        <p className="mt-0.5 text-xs font-bold text-neutral-600 num-mono">
+                        <p className="mt-0.5 text-xs font-bold text-neutral-600 num-mono dark:text-[#A3ACBC]">
                           Sell: {formatInr(prod.default_selling_price)} / {prod.unit}
                         </p>
                       </div>
 
-                      <div className="shrink-0 rounded-xl border-2 border-ink bg-cream px-2.5 py-1 text-right">
-                        <p className="text-[10px] font-extrabold uppercase text-neutral-600">
+                      <div className="shrink-0 rounded-xl border-2 border-ink bg-cream px-2.5 py-1 text-right dark:border-[#3E4656] dark:bg-[#242A35]">
+                        <p className="text-[10px] font-extrabold uppercase text-neutral-600 dark:text-[#A3ACBC]">
                           Sellable
                         </p>
-                        <p className="text-base font-extrabold text-ink num-mono">
+                        <p className="text-base font-extrabold text-ink num-mono dark:text-[#F8F6F0]">
                           {prod.sellable_qty} {prod.unit}
                         </p>
                       </div>
@@ -345,14 +345,14 @@ export function StockPage(): JSX.Element {
 
                     {/* Individual FIFO Batch Chips */}
                     {activeBatches.length > 0 && (
-                      <div className="flex w-full min-w-0 flex-wrap gap-1.5 rounded-xl border-2 border-ink/20 bg-cream p-2">
+                      <div className="flex w-full min-w-0 flex-wrap gap-1.5 rounded-xl border-2 border-ink/20 bg-cream p-2 dark:border-[#3E4656] dark:bg-[#242A35]">
                         {activeBatches.map((b, idx) => (
                           <span
                             key={b.id}
-                            className={`inline-flex max-w-full items-center gap-1 rounded-md border border-ink px-2 py-1 text-[11px] font-bold num-mono ${
+                            className={`inline-flex max-w-full items-center gap-1 rounded-md border border-ink px-2 py-1 text-[11px] font-bold num-mono dark:border-[#3E4656] ${
                               b.is_blocked_expired
-                                ? "bg-red-100 text-vermilion"
-                                : "bg-white text-ink"
+                                ? "bg-red-100 text-vermilion dark:border-[#F87171] dark:bg-[#450A0A] dark:text-[#F87171]"
+                                : "bg-white text-ink dark:bg-[#1B1F27] dark:text-[#F8F6F0]"
                             }`}
                           >
                             <span className="truncate">
@@ -365,7 +365,7 @@ export function StockPage(): JSX.Element {
                     )}
 
                     {/* Band 3: Dedicated Full-Width Actions Footer */}
-                    <div className="flex w-full flex-wrap items-center gap-2 border-t-2 border-ink/15 pt-2.5">
+                    <div className="flex w-full flex-wrap items-center gap-2 border-t-2 border-ink/15 pt-2.5 dark:border-[#3E4656]">
                       <button
                         type="button"
                         disabled={prod.total_qty <= 0}
@@ -380,7 +380,7 @@ export function StockPage(): JSX.Element {
                           setWasteQty("1");
                           setWasteReason("spoiled");
                         }}
-                        className="inline-flex min-h-[44px] flex-1 basis-[130px] items-center justify-center gap-1.5 rounded-xl border-2 border-ink bg-red-50 px-3 text-xs font-extrabold text-vermilion disabled:opacity-50"
+                        className="inline-flex min-h-[44px] flex-1 basis-[130px] items-center justify-center gap-1.5 rounded-xl border-2 border-ink bg-red-50 px-3 text-xs font-extrabold text-vermilion disabled:opacity-50 dark:border-[#F87171] dark:bg-[#450A0A] dark:text-[#F87171]"
                       >
                         <Trash2 className="h-3.5 w-3.5 shrink-0" />
                         <span>Log Spoilage</span>
@@ -389,7 +389,7 @@ export function StockPage(): JSX.Element {
                       <button
                         type="button"
                         onClick={() => openScanner("packet")}
-                        className="inline-flex min-h-[44px] flex-1 basis-[110px] items-center justify-center gap-1.5 rounded-xl border-2 border-ink bg-cream px-3 text-xs font-extrabold text-ink hover:bg-turmeric"
+                        className="inline-flex min-h-[44px] flex-1 basis-[110px] items-center justify-center gap-1.5 rounded-xl border-2 border-ink bg-cream px-3 text-xs font-extrabold text-ink hover:bg-turmeric dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0] dark:hover:bg-turmeric dark:hover:text-[#111111]"
                       >
                         <Plus className="h-3.5 w-3.5 shrink-0" />
                         <span>Add Batch</span>
@@ -399,7 +399,7 @@ export function StockPage(): JSX.Element {
                         <button
                           type="button"
                           onClick={() => setTab("expiring")}
-                          className="inline-flex min-h-[44px] flex-1 basis-[95px] items-center justify-center gap-1 rounded-xl border-2 border-ink bg-turmeric px-3 text-xs font-extrabold text-ink"
+                          className="inline-flex min-h-[44px] flex-1 basis-[95px] items-center justify-center gap-1 rounded-xl border-2 border-ink bg-turmeric px-3 text-xs font-extrabold text-[#111111] dark:border-[#000000]"
                         >
                           <Tag className="h-3.5 w-3.5 shrink-0" />
                           <span>Offer</span>
@@ -416,13 +416,13 @@ export function StockPage(): JSX.Element {
           {tab === "expiring" && (
             <div className="flex min-w-0 flex-col gap-4">
               <TactileCard tone="amberSoft" className="min-w-0 overflow-hidden p-4">
-                <h3 className="flex items-center gap-2 text-sm font-extrabold text-ink">
-                  <AlertCircle className="h-4 w-4 shrink-0 text-amber" />
+                <h3 className="flex items-center gap-2 text-sm font-extrabold text-ink dark:text-[#FBBF24]">
+                  <AlertCircle className="h-4 w-4 shrink-0 text-amber dark:text-[#FBBF24]" />
                   <span>Near-Expiry Batches (≤ 30 Days — Clearance Eligible)</span>
                 </h3>
                 <div className="mt-3 flex flex-col gap-3">
                   {inventory.expiring_soon_batches.length === 0 ? (
-                    <p className="text-xs font-bold text-neutral-600">
+                    <p className="text-xs font-bold text-neutral-600 dark:text-[#A3ACBC]">
                       No batches expiring within 30 days.
                     </p>
                   ) : (
@@ -440,11 +440,11 @@ export function StockPage(): JSX.Element {
                       return (
                         <div
                           key={b.batch_id}
-                          className="flex min-w-0 flex-col gap-3 overflow-hidden rounded-xl border-2 border-ink bg-white p-3.5"
+                          className="flex min-w-0 flex-col gap-3 overflow-hidden rounded-xl border-2 border-ink bg-white p-3.5 dark:border-[#E2DDD0] dark:bg-[#1B1F27]"
                         >
                           {/* Dedicated Full-Width "Use before" Warning Banner Row */}
-                          <div className="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-ink bg-amber-100 px-3 py-1.5">
-                            <span className="text-xs font-extrabold text-ink">
+                          <div className="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-ink bg-amber-100 px-3 py-1.5 dark:border-[#FBBF24] dark:bg-[#451A03]">
+                            <span className="text-xs font-extrabold text-ink dark:text-[#FBBF24]">
                               Use before {b.expiry_date}
                             </span>
                             <StatusTag tone="amber">{b.days_to_expiry}d left</StatusTag>
@@ -452,10 +452,10 @@ export function StockPage(): JSX.Element {
 
                           {/* Product & Margin Info */}
                           <div className="min-w-0">
-                            <p className="break-words text-sm font-extrabold text-ink">
+                            <p className="break-words text-sm font-extrabold text-ink dark:text-[#F8F6F0]">
                               {b.product_name} ({b.batch_label})
                             </p>
-                            <p className="mt-1 break-words text-xs font-bold text-neutral-600 num-mono">
+                            <p className="mt-1 break-words text-xs font-bold text-neutral-600 num-mono dark:text-[#A3ACBC]">
                               Qty: {b.qty_remaining} {b.unit} • Cost: {formatInr(b.cost_price)} •
                               Price: {formatInr(effPrice)} • Recovery: {formatInr(recovery)}
                             </p>
@@ -469,9 +469,9 @@ export function StockPage(): JSX.Element {
                           </div>
 
                           {/* 3-Column Wrapping Clearance Discount Controls */}
-                          <div className="flex flex-col gap-2 border-t-2 border-ink/15 pt-2.5">
-                            <span className="flex items-center gap-1.5 text-xs font-extrabold text-ink">
-                              <Tag className="h-3.5 w-3.5 shrink-0 text-amber" />
+                          <div className="flex flex-col gap-2 border-t-2 border-ink/15 pt-2.5 dark:border-[#3E4656]">
+                            <span className="flex items-center gap-1.5 text-xs font-extrabold text-ink dark:text-[#F8F6F0]">
+                              <Tag className="h-3.5 w-3.5 shrink-0 text-amber dark:text-[#FBBF24]" />
                               Apply 1-Click Clearance Discount:
                             </span>
                             <div className="grid w-full grid-cols-3 gap-2">
@@ -487,10 +487,10 @@ export function StockPage(): JSX.Element {
                                       pct
                                     )
                                   }
-                                  className={`min-h-[44px] rounded-xl border-2 border-ink px-2 text-xs font-extrabold ${
+                                  className={`min-h-[44px] rounded-xl border-2 border-ink px-2 text-xs font-extrabold dark:border-[#000000] ${
                                     b.clearance_discount_pct === pct
                                       ? "bg-forest text-white"
-                                      : "bg-turmeric text-ink"
+                                      : "bg-turmeric text-[#111111]"
                                   }`}
                                 >
                                   {pct}% OFF
@@ -507,7 +507,7 @@ export function StockPage(): JSX.Element {
 
               {inventory.expired_blocked_batches.length > 0 && (
                 <TactileCard tone="vermilionSoft" className="min-w-0 overflow-hidden p-4">
-                  <h3 className="flex items-center gap-2 text-sm font-extrabold text-vermilion">
+                  <h3 className="flex items-center gap-2 text-sm font-extrabold text-vermilion dark:text-[#F87171]">
                     <ShieldAlert className="h-4 w-4 shrink-0" />
                     <span>Expired Stock (Strictly Blocked)</span>
                   </h3>
@@ -515,10 +515,10 @@ export function StockPage(): JSX.Element {
                     {inventory.expired_blocked_batches.map((b) => (
                       <div
                         key={b.batch_id}
-                        className="flex min-w-0 flex-col gap-3 overflow-hidden rounded-xl border-2 border-ink bg-white p-3.5"
+                        className="flex min-w-0 flex-col gap-3 overflow-hidden rounded-xl border-2 border-ink bg-white p-3.5 dark:border-[#E2DDD0] dark:bg-[#1B1F27]"
                       >
                         {/* Dedicated Full-Width Red EXPIRED Banner */}
-                        <div className="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-ink bg-vermilion px-3 py-1.5 text-white">
+                        <div className="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-ink bg-vermilion px-3 py-1.5 text-white dark:border-[#F87171]">
                           <span className="text-xs font-extrabold uppercase tracking-wide">
                             EXPIRED — BLOCKED FROM SALE
                           </span>
@@ -528,22 +528,22 @@ export function StockPage(): JSX.Element {
                         </div>
 
                         <div className="min-w-0">
-                          <p className="break-words text-sm font-extrabold text-ink">
+                          <p className="break-words text-sm font-extrabold text-ink dark:text-[#F8F6F0]">
                             {b.product_name} ({b.batch_label})
                           </p>
-                          <p className="mt-1 break-words text-xs font-bold text-vermilion num-mono">
+                          <p className="mt-1 break-words text-xs font-bold text-vermilion num-mono dark:text-[#F87171]">
                             Qty: {b.qty_remaining} {b.unit} • Est. Loss:{" "}
                             {formatInr(-b.estimated_loss)}
                           </p>
                         </div>
 
                         {/* Wrapping Controls Row */}
-                        <div className="flex w-full flex-wrap gap-2 border-t-2 border-ink/15 pt-2.5">
+                        <div className="flex w-full flex-wrap gap-2 border-t-2 border-ink/15 pt-2.5 dark:border-[#3E4656]">
                           <button
                             type="button"
                             disabled
                             title="Clearance offers are strictly blocked on expired stock"
-                            className="min-h-[44px] flex-1 basis-[120px] cursor-not-allowed rounded-xl border-2 border-ink/40 bg-neutral-200 px-3 text-xs font-extrabold text-neutral-500"
+                            className="min-h-[44px] flex-1 basis-[120px] cursor-not-allowed rounded-xl border-2 border-ink/40 bg-neutral-200 px-3 text-xs font-extrabold text-neutral-500 dark:border-[#3E4656] dark:bg-[#242A35] dark:text-[#6B7280]"
                           >
                             Offer Disabled
                           </button>
@@ -587,20 +587,20 @@ export function StockPage(): JSX.Element {
                     className="flex min-w-0 flex-col gap-2.5 overflow-hidden p-4"
                   >
                     <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
-                      <h3 className="min-w-0 break-words text-base font-extrabold text-ink">
+                      <h3 className="min-w-0 break-words text-base font-extrabold text-ink dark:text-[#F8F6F0]">
                         {item.name}
                       </h3>
                       <StatusTag tone="vermilion">Reorder Now</StatusTag>
                     </div>
-                    <p className="break-words text-xs font-bold text-neutral-700 num-mono">
+                    <p className="break-words text-xs font-bold text-neutral-700 num-mono dark:text-[#E2DDD0]">
                       Remaining: {item.sellable_qty} {item.unit} • Threshold:{" "}
                       {item.low_stock_threshold} {item.unit}
                     </p>
-                    <div className="border-t-2 border-ink/15 pt-2">
+                    <div className="border-t-2 border-ink/15 pt-2 dark:border-[#3E4656]">
                       <button
                         type="button"
                         onClick={() => openScanner("supplier")}
-                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border-2 border-ink bg-white px-3 text-xs font-extrabold text-ink hover:bg-turmeric"
+                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border-2 border-ink bg-white px-3 text-xs font-extrabold text-ink hover:bg-turmeric dark:border-[#E2DDD0] dark:bg-[#1B1F27] dark:text-[#F8F6F0] dark:hover:bg-turmeric dark:hover:text-[#111111]"
                       >
                         <Plus className="h-3.5 w-3.5 shrink-0" />
                         <span>Restock via Supplier Bill</span>
@@ -612,17 +612,17 @@ export function StockPage(): JSX.Element {
 
               {/* Suppliers Directory */}
               <TactileCard tone="white" className="min-w-0 overflow-hidden p-4">
-                <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-ink">
-                  <Truck className="h-4 w-4 shrink-0 text-indigoDeep" />
+                <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-ink dark:text-[#F8F6F0]">
+                  <Truck className="h-4 w-4 shrink-0 text-indigoDeep dark:text-[#60A5FA]" />
                   <span>Suppliers &amp; Wholesale Contacts ({suppliers.length})</span>
                 </h3>
                 <div className={`mt-3 ${cardGridClass}`}>
                   {suppliers.map((sup) => (
                     <div
                       key={sup.id}
-                      className="flex min-w-0 flex-col gap-1.5 overflow-hidden rounded-xl border-2 border-ink bg-cream p-3 text-xs"
+                      className="flex min-w-0 flex-col gap-1.5 overflow-hidden rounded-xl border-2 border-ink bg-cream p-3 text-xs dark:border-[#3E4656] dark:bg-[#242A35]"
                     >
-                      <p className="break-words text-sm font-extrabold text-ink">
+                      <p className="break-words text-sm font-extrabold text-ink dark:text-[#F8F6F0]">
                         {sup.name}
                       </p>
                       {sup.category && (
@@ -631,13 +631,13 @@ export function StockPage(): JSX.Element {
                         </div>
                       )}
                       {sup.phone && (
-                        <p className="flex min-w-0 items-center gap-1.5 break-all font-bold text-neutral-700 num-mono">
+                        <p className="flex min-w-0 items-center gap-1.5 break-all font-bold text-neutral-700 num-mono dark:text-[#E2DDD0]">
                           <Phone className="h-3.5 w-3.5 shrink-0" />
                           <span>{sup.phone}</span>
                         </p>
                       )}
                       {sup.notes && (
-                        <p className="break-words font-semibold text-neutral-600">
+                        <p className="break-words font-semibold text-neutral-600 dark:text-[#A3ACBC]">
                           {sup.notes}
                         </p>
                       )}
@@ -649,29 +649,29 @@ export function StockPage(): JSX.Element {
               {/* Pending Delivery / Reorder Reminders with Dedicated Footer Action */}
               {reminders && reminders.reminders.length > 0 && (
                 <TactileCard tone="white" className="min-w-0 overflow-hidden p-4">
-                  <h3 className="text-sm font-extrabold text-ink">
+                  <h3 className="text-sm font-extrabold text-ink dark:text-[#F8F6F0]">
                     Pending Reminders ({reminders.reminders.length})
                   </h3>
                   <div className="mt-3 flex flex-col gap-2.5">
                     {reminders.reminders.map((rem) => (
                       <div
                         key={rem.id}
-                        className="flex min-w-0 flex-col gap-2.5 overflow-hidden rounded-xl border-2 border-ink bg-cream p-3 text-xs font-bold"
+                        className="flex min-w-0 flex-col gap-2.5 overflow-hidden rounded-xl border-2 border-ink bg-cream p-3 text-xs font-bold dark:border-[#3E4656] dark:bg-[#242A35]"
                       >
                         <div className="min-w-0">
-                          <p className="break-words text-sm font-extrabold text-ink">
+                          <p className="break-words text-sm font-extrabold text-ink dark:text-[#F8F6F0]">
                             {rem.message}
                           </p>
-                          <p className="mt-0.5 text-[11px] font-bold text-neutral-600 num-mono">
+                          <p className="mt-0.5 text-[11px] font-bold text-neutral-600 num-mono dark:text-[#A3ACBC]">
                             {rem.reminder_type.toUpperCase()}
                             {rem.due_date ? ` • Due ${rem.due_date}` : ""}
                           </p>
                         </div>
-                        <div className="flex w-full border-t-2 border-ink/15 pt-2">
+                        <div className="flex w-full border-t-2 border-ink/15 pt-2 dark:border-[#3E4656]">
                           <button
                             type="button"
                             onClick={() => void handleResolveReminder(rem.id)}
-                            className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border-2 border-ink bg-forest px-3 text-xs font-extrabold text-white"
+                            className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border-2 border-ink bg-forest px-3 text-xs font-extrabold text-white dark:border-[#E2DDD0]"
                           >
                             <Check className="h-4 w-4 shrink-0" />
                             <span>Check Off Reminder</span>
@@ -689,23 +689,23 @@ export function StockPage(): JSX.Element {
 
       {/* MODAL: Log Spoilage / Expired Loss */}
       {wastageModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4">
-          <div className="w-full max-w-md rounded-2xl border-2 border-ink bg-cream p-5 shadow-tactile-lg">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4 dark:bg-black/75">
+          <div className="w-full max-w-md rounded-2xl border-2 border-ink bg-cream p-5 shadow-tactile-lg dark:border-[#E2DDD0] dark:bg-[#1B1F27]">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="min-w-0 break-words text-base font-extrabold text-ink">
+              <h3 className="min-w-0 break-words text-base font-extrabold text-ink dark:text-[#F8F6F0]">
                 Log Loss: {wastageModal.productName}
               </h3>
               <button
                 type="button"
                 onClick={() => setWastageModal(null)}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border-2 border-ink bg-white"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border-2 border-ink bg-white text-ink dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <div className="mt-3 flex flex-col gap-3">
               <label className="flex flex-col gap-1">
-                <span className="text-xs font-extrabold text-neutral-700">
+                <span className="text-xs font-extrabold text-neutral-700 dark:text-[#A3ACBC]">
                   Quantity ({wastageModal.unit} • max {wastageModal.maxQty})
                 </span>
                 <input
@@ -715,16 +715,18 @@ export function StockPage(): JSX.Element {
                   step="0.5"
                   value={wasteQty}
                   onChange={(e) => setWasteQty(e.target.value)}
-                  className="h-12 rounded-xl border-2 border-ink bg-white px-3 text-sm font-bold num-mono"
+                  className="h-12 rounded-xl border-2 border-ink bg-white px-3 text-sm font-bold text-ink num-mono dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0]"
                 />
               </label>
 
               <label className="flex flex-col gap-1">
-                <span className="text-xs font-extrabold text-neutral-700">Reason</span>
+                <span className="text-xs font-extrabold text-neutral-700 dark:text-[#A3ACBC]">
+                  Reason
+                </span>
                 <select
                   value={wasteReason}
                   onChange={(e) => setWasteReason(e.target.value)}
-                  className="h-12 rounded-xl border-2 border-ink bg-white px-3 text-sm font-bold"
+                  className="h-12 rounded-xl border-2 border-ink bg-white px-3 text-sm font-bold text-ink dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0]"
                 >
                   <option value="spoiled">Spoiled / Rotted</option>
                   <option value="expired">Expired</option>

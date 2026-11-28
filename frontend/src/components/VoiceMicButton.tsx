@@ -25,7 +25,7 @@ export function VoiceMicButton({
       onClick={onClick}
       aria-label={label}
       title={label}
-      className={`${dimensions} inline-flex items-center justify-center rounded-full border-2 border-ink bg-vermilion text-white shadow-tactile transition-transform duration-100 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-tactile-sm ${
+      className={`${dimensions} inline-flex items-center justify-center rounded-full border-2 border-ink bg-vermilion text-white shadow-tactile transition-transform duration-100 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-tactile-sm dark:border-[#F8F6F0] ${
         isListening ? "ring-4 ring-turmeric" : ""
       }`}
     >

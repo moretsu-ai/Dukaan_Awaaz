@@ -606,10 +606,10 @@ export function ScannerModal(): JSX.Element | null {
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-2.5 sm:p-5">
-      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border-2 border-ink bg-cream shadow-tactile-lg">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-2.5 dark:bg-black/80 sm:p-5">
+      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border-2 border-ink bg-cream shadow-tactile-lg dark:border-[#E2DDD0] dark:bg-[#111318]">
         {/* Modal Header */}
-        <div className="flex items-center justify-between gap-2 border-b-2 border-ink bg-indigoDeep px-4 py-3 text-white">
+        <div className="flex items-center justify-between gap-2 border-b-2 border-ink bg-indigoDeep px-4 py-3 text-white dark:border-[#E2DDD0] dark:bg-[#172554]">
           <div className="flex items-center gap-2">
             <Camera className="h-5 w-5 shrink-0 text-turmeric" />
             <h2 className="text-sm font-extrabold sm:text-base">3-Mode AI Vision Scanner</h2>
@@ -618,20 +618,23 @@ export function ScannerModal(): JSX.Element | null {
             type="button"
             onClick={closeScanner}
             aria-label="Close scanner modal"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border-2 border-ink bg-white text-ink"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border-2 border-ink bg-white text-ink dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* 3 Mode Tabs */}
-        <div className="grid grid-cols-3 gap-1.5 border-b-2 border-ink bg-white p-2">
+        <div className="grid grid-cols-3 gap-1.5 border-b-2 border-ink bg-white p-2 dark:border-[#E2DDD0] dark:bg-[#1B1F27]">
           <button
             type="button"
             onClick={packetTabTap.onClick}
             aria-label={packetTabTap.ariaLabel}
-            className={`tactile-btn flex flex-col items-center justify-center gap-0.5 px-1.5 py-1.5 text-center text-[11px] font-extrabold sm:flex-row sm:gap-1.5 sm:text-xs ${activeTab === "packet" ? "bg-turmeric text-ink" : "bg-cream text-ink"
-              } ${packetTabTap.armedClassName}`}
+            className={`tactile-btn flex flex-col items-center justify-center gap-0.5 px-1.5 py-1.5 text-center text-[11px] font-extrabold sm:flex-row sm:gap-1.5 sm:text-xs ${
+              activeTab === "packet"
+                ? "bg-turmeric text-[#111111]"
+                : "bg-cream text-ink dark:bg-[#242A35] dark:text-[#F8F6F0]"
+            } ${packetTabTap.armedClassName}`}
           >
             <Package className="h-4 w-4 shrink-0" />
             <span>Scan Packet</span>
@@ -641,8 +644,11 @@ export function ScannerModal(): JSX.Element | null {
             type="button"
             onClick={supplierTabTap.onClick}
             aria-label={supplierTabTap.ariaLabel}
-            className={`tactile-btn flex flex-col items-center justify-center gap-0.5 px-1.5 py-1.5 text-center text-[11px] font-extrabold sm:flex-row sm:gap-1.5 sm:text-xs ${activeTab === "supplier" ? "bg-turmeric text-ink" : "bg-cream text-ink"
-              } ${supplierTabTap.armedClassName}`}
+            className={`tactile-btn flex flex-col items-center justify-center gap-0.5 px-1.5 py-1.5 text-center text-[11px] font-extrabold sm:flex-row sm:gap-1.5 sm:text-xs ${
+              activeTab === "supplier"
+                ? "bg-turmeric text-[#111111]"
+                : "bg-cream text-ink dark:bg-[#242A35] dark:text-[#F8F6F0]"
+            } ${supplierTabTap.armedClassName}`}
           >
             <FileSpreadsheet className="h-4 w-4 shrink-0" />
             <span>Supplier Bill</span>
@@ -652,8 +658,11 @@ export function ScannerModal(): JSX.Element | null {
             type="button"
             onClick={parchiTabTap.onClick}
             aria-label={parchiTabTap.ariaLabel}
-            className={`tactile-btn flex flex-col items-center justify-center gap-0.5 px-1.5 py-1.5 text-center text-[11px] font-extrabold sm:flex-row sm:gap-1.5 sm:text-xs ${activeTab === "parchi" ? "bg-turmeric text-ink" : "bg-cream text-ink"
-              } ${parchiTabTap.armedClassName}`}
+            className={`tactile-btn flex flex-col items-center justify-center gap-0.5 px-1.5 py-1.5 text-center text-[11px] font-extrabold sm:flex-row sm:gap-1.5 sm:text-xs ${
+              activeTab === "parchi"
+                ? "bg-turmeric text-[#111111]"
+                : "bg-cream text-ink dark:bg-[#242A35] dark:text-[#F8F6F0]"
+            } ${parchiTabTap.armedClassName}`}
           >
             <Receipt className="h-4 w-4 shrink-0" />
             <span>Customer Parchi</span>
@@ -665,30 +674,30 @@ export function ScannerModal(): JSX.Element | null {
           {/* Upload Dropzone + Real Sample Image Thumbnail Card */}
           <div className="mb-4 grid gap-3 sm:grid-cols-2">
             {/* Upload / Live Preview Dropzone */}
-            <div className="flex flex-col justify-between gap-2.5 rounded-xl border-2 border-dashed border-ink bg-white p-3">
+            <div className="flex flex-col justify-between gap-2.5 rounded-xl border-2 border-dashed border-ink bg-white p-3 dark:border-[#E2DDD0] dark:bg-[#1B1F27]">
               {previewUrl ? (
-                <div className="relative overflow-hidden rounded-lg border-2 border-ink bg-cream">
+                <div className="relative overflow-hidden rounded-lg border-2 border-ink bg-cream dark:border-[#3E4656] dark:bg-[#242A35]">
                   <img
                     src={previewUrl}
                     alt="Selected scan preview"
                     className="mx-auto max-h-40 w-full object-contain"
                   />
                   {selectedFile && (
-                    <span className="absolute bottom-1.5 right-1.5 rounded border border-ink bg-white/90 px-1.5 py-0.5 text-[10px] font-bold text-ink">
+                    <span className="absolute bottom-1.5 right-1.5 rounded border border-ink bg-white/90 px-1.5 py-0.5 text-[10px] font-bold text-[#111111]">
                       {selectedFile.name}
                     </span>
                   )}
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center py-4 text-center">
-                  <ImageIcon className="h-7 w-7 text-indigoDeep" />
-                  <p className="mt-1 text-xs font-extrabold text-ink">
+                  <ImageIcon className="h-7 w-7 text-indigoDeep dark:text-[#60A5FA]" />
+                  <p className="mt-1 text-xs font-extrabold text-ink dark:text-[#F8F6F0]">
                     Capture or Upload Photo
                   </p>
                 </div>
               )}
 
-              <label className="tactile-btn flex w-full cursor-pointer items-center justify-center gap-2 bg-indigoDeep px-3 text-xs font-extrabold text-white">
+              <label className="tactile-btn flex w-full cursor-pointer items-center justify-center gap-2 bg-indigoDeep px-3 text-xs font-extrabold text-white dark:bg-[#2563EB]">
                 <Camera className="h-4 w-4 text-turmeric" />
                 {scanning ? "Scanning photo..." : "Take Photo / Upload Image"}
                 <input
@@ -704,21 +713,21 @@ export function ScannerModal(): JSX.Element | null {
             </div>
 
             {/* Real Sample Image Preview + 1-Click Use Sample Image */}
-            <div className="flex flex-col justify-between gap-2.5 rounded-xl border-2 border-ink bg-turmeric/25 p-3 shadow-tactile-sm">
+            <div className="flex flex-col justify-between gap-2.5 rounded-xl border-2 border-ink bg-turmeric/25 p-3 shadow-tactile-sm dark:border-[#E2DDD0] dark:bg-[#242A35]">
               <div className="flex items-center gap-3">
                 <img
                   src={currentSample.url}
                   alt={currentSample.title}
-                  className="h-16 w-16 shrink-0 rounded-lg border-2 border-ink bg-white object-cover"
+                  className="h-16 w-16 shrink-0 rounded-lg border-2 border-ink bg-white object-cover dark:border-[#E2DDD0]"
                 />
                 <div className="min-w-0">
-                  <p className="text-xs font-extrabold uppercase tracking-wide text-indigoDeep">
+                  <p className="text-xs font-extrabold uppercase tracking-wide text-indigoDeep dark:text-turmeric">
                     Built-in CV Test Sample
                   </p>
-                  <p className="truncate text-sm font-extrabold text-ink">
+                  <p className="truncate text-sm font-extrabold text-ink dark:text-[#F8F6F0]">
                     {currentSample.title}
                   </p>
-                  <p className="text-[11px] font-semibold text-neutral-700">
+                  <p className="text-[11px] font-semibold text-neutral-700 dark:text-[#A3ACBC]">
                     {currentSample.subtitle}
                   </p>
                 </div>
@@ -729,7 +738,7 @@ export function ScannerModal(): JSX.Element | null {
                 disabled={scanning}
                 onClick={useSampleTap.onClick}
                 aria-label={useSampleTap.ariaLabel}
-                className={`tactile-btn flex w-full items-center justify-center gap-1.5 bg-turmeric px-3 text-xs font-extrabold text-ink ${useSampleTap.armedClassName}`}
+                className={`tactile-btn flex w-full items-center justify-center gap-1.5 bg-turmeric px-3 text-xs font-extrabold text-[#111111] ${useSampleTap.armedClassName}`}
               >
                 <Sparkles className="h-4 w-4" />
                 Use Sample Image
@@ -738,7 +747,7 @@ export function ScannerModal(): JSX.Element | null {
           </div>
 
           {demoPreviewActive && (
-            <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border-2 border-ink bg-amber-100 px-3.5 py-2 text-xs font-extrabold text-ink">
+            <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border-2 border-ink bg-amber-100 px-3.5 py-2 text-xs font-extrabold text-ink dark:border-[#FBBF24] dark:bg-[#451A03] dark:text-[#FBBF24]">
               <StatusTag tone="amber">Demo Preview — add GEMINI_API_KEY for live OCR</StatusTag>
             </div>
           )}
@@ -746,15 +755,17 @@ export function ScannerModal(): JSX.Element | null {
           {keyNotSetMsg && (
             <TactileCard tone="amberSoft" className="mb-4 p-3.5">
               <StatusTag tone="amber">API Key Not Set</StatusTag>
-              <p className="mt-1.5 text-xs font-extrabold text-ink">{keyNotSetMsg}</p>
-              <p className="mt-1 text-[11px] font-semibold text-neutral-700">
+              <p className="mt-1.5 text-xs font-extrabold text-ink dark:text-[#F8F6F0]">
+                {keyNotSetMsg}
+              </p>
+              <p className="mt-1 text-[11px] font-semibold text-neutral-700 dark:text-[#FBBF24]">
                 Tap “Use Sample Image” above or fill fields below to test FIFO restock &amp; printable billing locally.
               </p>
             </TactileCard>
           )}
 
           {notice && (
-            <div className="mb-3 rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-xs font-bold text-ink">
+            <div className="mb-3 rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-xs font-bold text-ink dark:border-[#E2DDD0] dark:bg-[#1B1F27] dark:text-[#F8F6F0]">
               {notice}
             </div>
           )}
@@ -763,7 +774,7 @@ export function ScannerModal(): JSX.Element | null {
           {activeTab === "packet" && (
             <TactileCard tone="white" className="p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-extrabold text-ink">
+                <h3 className="text-sm font-extrabold text-ink dark:text-[#F8F6F0]">
                   Packet Details &amp; Live Profit Calculator
                 </h3>
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -779,7 +790,7 @@ export function ScannerModal(): JSX.Element | null {
                         )
                       }
                       aria-label="Hear packet scan summary"
-                      className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border-2 border-ink bg-cream px-2.5 text-xs font-extrabold text-ink hover:bg-turmeric"
+                      className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border-2 border-ink bg-cream px-2.5 text-xs font-extrabold text-ink hover:bg-turmeric dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0] dark:hover:bg-turmeric dark:hover:text-[#111111]"
                     >
                       <Volume2 className="h-3.5 w-3.5" />
                       Hear
@@ -805,60 +816,70 @@ export function ScannerModal(): JSX.Element | null {
 
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 <label className="flex flex-col gap-1">
-                  <span className="text-xs font-extrabold text-neutral-700">Product Name</span>
+                  <span className="text-xs font-extrabold text-neutral-700 dark:text-[#A3ACBC]">
+                    Product Name
+                  </span>
                   <input
                     type="text"
                     value={pktName}
                     onChange={(e) => setPktName(e.target.value)}
                     placeholder="e.g. Britannia Marie Gold 200g"
-                    className="h-12 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold"
+                    className="h-12 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold text-ink dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0] dark:placeholder:text-[#A3ACBC]"
                   />
                 </label>
 
                 <label className="flex flex-col gap-1">
-                  <span className="text-xs font-extrabold text-neutral-700">Batch Label / Unit</span>
+                  <span className="text-xs font-extrabold text-neutral-700 dark:text-[#A3ACBC]">
+                    Batch Label / Unit
+                  </span>
                   <div className="grid grid-cols-2 gap-2">
                     <input
                       type="text"
                       value={pktBatchLabel}
                       onChange={(e) => setPktBatchLabel(e.target.value)}
                       placeholder="MG2026"
-                      className="h-12 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold num-mono"
+                      className="h-12 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold text-ink num-mono dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0]"
                     />
                     <input
                       type="text"
                       value={pktUnit}
                       onChange={(e) => setPktUnit(e.target.value)}
                       placeholder="packs"
-                      className="h-12 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold"
+                      className="h-12 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold text-ink dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0]"
                     />
                   </div>
                 </label>
 
                 <label className="flex flex-col gap-1">
-                  <span className="text-xs font-extrabold text-neutral-700">MRP / Selling Price (₹)</span>
+                  <span className="text-xs font-extrabold text-neutral-700 dark:text-[#A3ACBC]">
+                    MRP / Selling Price (₹)
+                  </span>
                   <input
                     type="number"
                     min="0"
                     step="0.5"
                     value={pktMrp}
                     onChange={(e) => setPktMrp(e.target.value)}
-                    className="h-12 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold num-mono"
+                    className="h-12 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold text-ink num-mono dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0]"
                   />
                 </label>
 
                 <label className="flex flex-col gap-1">
-                  <span className="text-xs font-extrabold text-neutral-700">MFG Date (PKD)</span>
+                  <span className="text-xs font-extrabold text-neutral-700 dark:text-[#A3ACBC]">
+                    MFG Date (PKD)
+                  </span>
                   <input
                     type="date"
                     value={pktMfg}
                     onChange={(e) => setPktMfg(e.target.value)}
-                    className="h-12 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold num-mono"
+                    className="h-12 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold text-ink num-mono dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0]"
                   />
                 </label>
 
                 <label className="flex flex-col gap-1">
-                  <span className="text-xs font-extrabold text-neutral-700">Expiry Date (EXP)</span>
+                  <span className="text-xs font-extrabold text-neutral-700 dark:text-[#A3ACBC]">
+                    Expiry Date (EXP)
+                  </span>
                   <input
                     type="date"
                     value={pktExpiry}
@@ -868,12 +889,14 @@ export function ScannerModal(): JSX.Element | null {
                         e.target.value ? computeDaysToExpiry(e.target.value) : null
                       );
                     }}
-                    className="h-12 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold num-mono"
+                    className="h-12 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold text-ink num-mono dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0]"
                   />
                 </label>
 
                 <label className="flex flex-col gap-1">
-                  <span className="text-xs font-extrabold text-neutral-700">Purchase Cost (₹)</span>
+                  <span className="text-xs font-extrabold text-neutral-700 dark:text-[#A3ACBC]">
+                    Purchase Cost (₹)
+                  </span>
                   <input
                     type="number"
                     min="0"
@@ -881,12 +904,14 @@ export function ScannerModal(): JSX.Element | null {
                     value={pktCost}
                     onChange={(e) => setPktCost(e.target.value)}
                     placeholder="Wholesale rate"
-                    className="h-12 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold num-mono"
+                    className="h-12 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold text-ink num-mono dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0] dark:placeholder:text-[#A3ACBC]"
                   />
                 </label>
 
                 <label className="flex flex-col gap-1 sm:col-span-2">
-                  <span className="text-xs font-extrabold text-neutral-700">Batch Quantity</span>
+                  <span className="text-xs font-extrabold text-neutral-700 dark:text-[#A3ACBC]">
+                    Batch Quantity
+                  </span>
                   <div className="flex gap-2">
                     <input
                       type="number"
@@ -894,14 +919,15 @@ export function ScannerModal(): JSX.Element | null {
                       step="1"
                       value={pktQty}
                       onChange={(e) => setPktQty(e.target.value)}
-                      className="h-12 min-w-0 flex-1 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold num-mono"
+                      className="h-12 min-w-0 flex-1 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold text-ink num-mono dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0]"
                     />
                     <button
                       type="button"
                       onClick={() => void handleVoiceCostToggle()}
                       title="Speak Cost & Quantity"
-                      className={`tactile-btn inline-flex h-12 w-12 shrink-0 items-center justify-center ${voiceCostRecording ? "bg-vermilion text-white" : "bg-turmeric text-ink"
-                        }`}
+                      className={`tactile-btn inline-flex h-12 w-12 shrink-0 items-center justify-center ${
+                        voiceCostRecording ? "bg-vermilion text-white" : "bg-turmeric text-[#111111]"
+                      }`}
                     >
                       {voiceCostRecording ? <Square className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
                     </button>
@@ -910,14 +936,18 @@ export function ScannerModal(): JSX.Element | null {
               </div>
 
               {parsedMrp > 0 && parsedCost > 0 && (
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-ink bg-green-50 px-3.5 py-2.5 text-xs font-extrabold">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-ink bg-green-50 px-3.5 py-2.5 text-xs font-extrabold text-ink dark:border-[#4ADE80] dark:bg-[#052E16] dark:text-[#F8F6F0]">
                   <span>
                     Margin per {pktUnit}:{" "}
-                    <span className="text-forest num-mono">{formatInr(profitPerUnit)}</span>
+                    <span className="text-forest num-mono dark:text-[#4ADE80]">
+                      {formatInr(profitPerUnit)}
+                    </span>
                   </span>
                   <span>
                     Est. Batch Profit ({parsedQty} {pktUnit}):{" "}
-                    <span className="text-forest num-mono">{formatInr(totalEstProfit)}</span>
+                    <span className="text-forest num-mono dark:text-[#4ADE80]">
+                      {formatInr(totalEstProfit)}
+                    </span>
                   </span>
                 </div>
               )}
@@ -939,30 +969,36 @@ export function ScannerModal(): JSX.Element | null {
             <TactileCard tone="white" className="p-4">
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="flex flex-col gap-1">
-                  <span className="text-xs font-extrabold text-neutral-700">Supplier Name</span>
+                  <span className="text-xs font-extrabold text-neutral-700 dark:text-[#A3ACBC]">
+                    Supplier Name
+                  </span>
                   <input
                     type="text"
                     value={supplierName}
                     onChange={(e) => setSupplierName(e.target.value)}
                     placeholder="e.g. Shree Balaji Wholesale Traders"
-                    className="h-11 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold"
+                    className="h-11 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold text-ink dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0] dark:placeholder:text-[#A3ACBC]"
                   />
                 </label>
                 <label className="flex flex-col gap-1">
-                  <span className="text-xs font-extrabold text-neutral-700">Bill Date</span>
+                  <span className="text-xs font-extrabold text-neutral-700 dark:text-[#A3ACBC]">
+                    Bill Date
+                  </span>
                   <input
                     type="date"
                     value={billDate}
                     onChange={(e) => setBillDate(e.target.value)}
-                    className="h-11 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold num-mono"
+                    className="h-11 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold text-ink num-mono dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0]"
                   />
                 </label>
               </div>
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-xs font-extrabold uppercase tracking-wider text-neutral-700">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-neutral-700 dark:text-[#A3ACBC]">
                   Editable Bulk Restock Items ({restockRows.length}) • Total:{" "}
-                  <span className="text-ink num-mono">{formatInr(supplierBillSubtotal)}</span>
+                  <span className="text-ink num-mono dark:text-[#F8F6F0]">
+                    {formatInr(supplierBillSubtotal)}
+                  </span>
                 </h3>
                 <div className="flex items-center gap-1.5">
                   {restockRows.length > 0 && (
@@ -977,7 +1013,7 @@ export function ScannerModal(): JSX.Element | null {
                         )
                       }
                       aria-label="Hear supplier bill summary"
-                      className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border-2 border-ink bg-cream px-2.5 text-xs font-extrabold text-ink hover:bg-turmeric"
+                      className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border-2 border-ink bg-cream px-2.5 text-xs font-extrabold text-ink hover:bg-turmeric dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0] dark:hover:bg-turmeric dark:hover:text-[#111111]"
                     >
                       <Volume2 className="h-3.5 w-3.5" />
                       Hear
@@ -998,7 +1034,7 @@ export function ScannerModal(): JSX.Element | null {
                         },
                       ])
                     }
-                    className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border-2 border-ink bg-cream px-2.5 text-xs font-extrabold"
+                    className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border-2 border-ink bg-cream px-2.5 text-xs font-extrabold text-ink dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0]"
                   >
                     <Plus className="h-3.5 w-3.5" /> Add Row
                   </button>
@@ -1007,14 +1043,14 @@ export function ScannerModal(): JSX.Element | null {
 
               <div className="mt-2.5 flex flex-col gap-2">
                 {restockRows.length === 0 ? (
-                  <p className="rounded-xl border-2 border-dashed border-ink/40 p-4 text-center text-xs font-bold text-neutral-600">
+                  <p className="rounded-xl border-2 border-dashed border-ink/40 p-4 text-center text-xs font-bold text-neutral-600 dark:border-[#3E4656] dark:text-[#A3ACBC]">
                     Upload a supplier bill photo or tap “Use Sample Image” above.
                   </p>
                 ) : (
                   restockRows.map((row, idx) => (
                     <div
                       key={idx}
-                      className="grid grid-cols-2 gap-2 rounded-xl border-2 border-ink bg-cream p-2.5 sm:grid-cols-[2fr_1fr_1fr_1fr_1.4fr_auto]"
+                      className="grid grid-cols-2 gap-2 rounded-xl border-2 border-ink bg-cream p-2.5 dark:border-[#3E4656] dark:bg-[#242A35] sm:grid-cols-[2fr_1fr_1fr_1fr_1.4fr_auto]"
                     >
                       <input
                         type="text"
@@ -1025,7 +1061,7 @@ export function ScannerModal(): JSX.Element | null {
                           )
                         }
                         placeholder="Item"
-                        className="h-10 rounded-lg border border-ink bg-white px-2 text-xs font-bold"
+                        className="h-10 rounded-lg border border-ink bg-white px-2 text-xs font-bold text-ink dark:border-[#3E4656] dark:bg-[#1B1F27] dark:text-[#F8F6F0]"
                       />
                       <input
                         type="number"
@@ -1038,7 +1074,7 @@ export function ScannerModal(): JSX.Element | null {
                           )
                         }
                         placeholder="Qty"
-                        className="h-10 rounded-lg border border-ink bg-white px-2 text-xs font-bold num-mono"
+                        className="h-10 rounded-lg border border-ink bg-white px-2 text-xs font-bold text-ink num-mono dark:border-[#3E4656] dark:bg-[#1B1F27] dark:text-[#F8F6F0]"
                       />
                       <input
                         type="number"
@@ -1052,7 +1088,7 @@ export function ScannerModal(): JSX.Element | null {
                           )
                         }
                         placeholder="Cost ₹"
-                        className="h-10 rounded-lg border border-ink bg-white px-2 text-xs font-bold num-mono"
+                        className="h-10 rounded-lg border border-ink bg-white px-2 text-xs font-bold text-ink num-mono dark:border-[#3E4656] dark:bg-[#1B1F27] dark:text-[#F8F6F0]"
                       />
                       <input
                         type="number"
@@ -1068,7 +1104,7 @@ export function ScannerModal(): JSX.Element | null {
                           )
                         }
                         placeholder="MRP ₹"
-                        className="h-10 rounded-lg border border-ink bg-white px-2 text-xs font-bold num-mono"
+                        className="h-10 rounded-lg border border-ink bg-white px-2 text-xs font-bold text-ink num-mono dark:border-[#3E4656] dark:bg-[#1B1F27] dark:text-[#F8F6F0]"
                       />
                       <input
                         type="date"
@@ -1080,7 +1116,7 @@ export function ScannerModal(): JSX.Element | null {
                             )
                           )
                         }
-                        className="h-10 rounded-lg border border-ink bg-white px-2 text-xs font-bold num-mono"
+                        className="h-10 rounded-lg border border-ink bg-white px-2 text-xs font-bold text-ink num-mono dark:border-[#3E4656] dark:bg-[#1B1F27] dark:text-[#F8F6F0]"
                       />
                       <button
                         type="button"
@@ -1088,7 +1124,7 @@ export function ScannerModal(): JSX.Element | null {
                           setRestockRows((prev) => prev.filter((_, i) => i !== idx))
                         }
                         aria-label="Remove row"
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border-2 border-ink bg-red-50 text-vermilion"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border-2 border-ink bg-red-50 text-vermilion dark:border-[#F87171] dark:bg-[#450A0A] dark:text-[#F87171]"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -1116,7 +1152,7 @@ export function ScannerModal(): JSX.Element | null {
             <TactileCard tone="white" className="p-4">
               <div className="flex flex-wrap items-end justify-between gap-2">
                 <label className="flex min-w-[180px] flex-1 flex-col gap-1">
-                  <span className="text-xs font-extrabold text-neutral-700">
+                  <span className="text-xs font-extrabold text-neutral-700 dark:text-[#A3ACBC]">
                     Customer Name (Optional)
                   </span>
                   <input
@@ -1124,7 +1160,7 @@ export function ScannerModal(): JSX.Element | null {
                     value={parchiCustomer}
                     onChange={(e) => setParchiCustomer(e.target.value)}
                     placeholder="e.g. Sunita Devi"
-                    className="h-11 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold"
+                    className="h-11 rounded-xl border-2 border-ink bg-cream px-3 text-sm font-bold text-ink dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0] dark:placeholder:text-[#A3ACBC]"
                   />
                 </label>
 
@@ -1139,14 +1175,16 @@ export function ScannerModal(): JSX.Element | null {
                         )
                       }
                       aria-label="Hear parchi summary"
-                      className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border-2 border-ink bg-cream px-3 text-xs font-extrabold text-ink hover:bg-turmeric"
+                      className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border-2 border-ink bg-cream px-3 text-xs font-extrabold text-ink hover:bg-turmeric dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0] dark:hover:bg-turmeric dark:hover:text-[#111111]"
                     >
                       <Volume2 className="h-4 w-4" />
                       Hear
                     </button>
-                    <div className="rounded-xl border-2 border-ink bg-turmeric px-3.5 py-2 text-right">
-                      <p className="text-[10px] font-extrabold uppercase text-ink">Draft Total</p>
-                      <p className="text-lg font-extrabold text-ink num-mono">
+                    <div className="rounded-xl border-2 border-ink bg-turmeric px-3.5 py-2 text-right dark:border-[#000000]">
+                      <p className="text-[10px] font-extrabold uppercase text-[#111111]">
+                        Draft Total
+                      </p>
+                      <p className="text-lg font-extrabold text-[#111111] num-mono">
                         {formatInr(parchiGrandTotal)}
                       </p>
                     </div>
@@ -1156,19 +1194,22 @@ export function ScannerModal(): JSX.Element | null {
 
               <div className="mt-3 flex flex-col gap-2">
                 {parchiItems.length === 0 ? (
-                  <p className="rounded-xl border-2 border-dashed border-ink/40 p-4 text-center text-xs font-bold text-neutral-600">
+                  <p className="rounded-xl border-2 border-dashed border-ink/40 p-4 text-center text-xs font-bold text-neutral-600 dark:border-[#3E4656] dark:text-[#A3ACBC]">
                     Upload a handwritten customer parchi photo or tap “Use Sample Image” above.
                   </p>
                 ) : (
                   parchiItems.map((it, idx) => (
                     <div
                       key={idx}
-                      className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-ink p-3 ${it.ambiguous || !it.matched ? "bg-amber-50" : "bg-cream"
-                        }`}
+                      className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-ink p-3 dark:border-[#3E4656] ${
+                        it.ambiguous || !it.matched
+                          ? "bg-amber-50 dark:bg-[#451A03]"
+                          : "bg-cream dark:bg-[#242A35]"
+                      }`}
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="break-words text-sm font-extrabold text-ink">
+                          <span className="break-words text-sm font-extrabold text-ink dark:text-[#F8F6F0]">
                             {it.product_name}
                           </span>
                           {it.matched ? (
@@ -1180,17 +1221,19 @@ export function ScannerModal(): JSX.Element | null {
                             </StatusTag>
                           )}
                         </div>
-                        <p className="mt-0.5 text-[11px] font-semibold text-neutral-600">
+                        <p className="mt-0.5 text-[11px] font-semibold text-neutral-600 dark:text-[#A3ACBC]">
                           Slip: “{it.raw_text}” • {it.quantity} {it.unit}
                           {it.unit_price ? ` × ${formatInr(it.unit_price)}` : ""}
                         </p>
                         {it.note && (
-                          <p className="mt-0.5 text-[11px] font-bold text-vermilion">{it.note}</p>
+                          <p className="mt-0.5 text-[11px] font-bold text-vermilion dark:text-[#F87171]">
+                            {it.note}
+                          </p>
                         )}
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-extrabold text-ink num-mono">
+                        <span className="text-sm font-extrabold text-ink num-mono dark:text-[#F8F6F0]">
                           {formatInr(it.line_total)}
                         </span>
                         <button
@@ -1199,7 +1242,7 @@ export function ScannerModal(): JSX.Element | null {
                             setParchiItems((prev) => prev.filter((_, i) => i !== idx))
                           }
                           aria-label="Remove item"
-                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border-2 border-ink bg-white text-vermilion"
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border-2 border-ink bg-white text-vermilion dark:border-[#F87171] dark:bg-[#450A0A] dark:text-[#F87171]"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -1213,7 +1256,7 @@ export function ScannerModal(): JSX.Element | null {
                 type="button"
                 disabled={parchiItems.filter((i) => i.matched).length === 0}
                 onClick={handleOpenParchiBill}
-                className="tactile-btn mt-4 flex w-full items-center justify-center gap-2 bg-turmeric text-sm font-extrabold text-ink"
+                className="tactile-btn mt-4 flex w-full items-center justify-center gap-2 bg-turmeric text-sm font-extrabold text-[#111111]"
               >
                 <Receipt className="h-4 w-4" />
                 Open Instant Bill &amp; Print Modal ({formatInr(parchiGrandTotal)})

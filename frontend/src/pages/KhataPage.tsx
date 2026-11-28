@@ -296,21 +296,23 @@ export function KhataPage(): JSX.Element {
       {/* Header + Tab Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="break-words text-xl font-extrabold tracking-tight text-ink">
+          <h2 className="break-words text-xl font-extrabold tracking-tight text-ink dark:text-[#F8F6F0]">
             Khata, Relative Udhaar &amp; Ledger
           </h2>
-          <p className="text-xs font-semibold text-neutral-600">
+          <p className="text-xs font-semibold text-neutral-600 dark:text-[#A3ACBC]">
             Zero double-counting household balances, repayments, contacts &amp; CSV/Excel exports
           </p>
         </div>
 
-        <div className="inline-flex max-w-full flex-wrap rounded-xl border-2 border-ink bg-white p-1 shadow-tactile-sm">
+        <div className="inline-flex max-w-full flex-wrap rounded-xl border-2 border-ink bg-white p-1 shadow-tactile-sm dark:border-[#E2DDD0] dark:bg-[#1B1F27]">
           <button
             type="button"
             onClick={udhaarTabTap.onClick}
             aria-label={udhaarTabTap.ariaLabel}
             className={`min-h-[40px] rounded-lg px-3 text-xs font-extrabold ${
-              tab === "udhaar" ? "border-2 border-ink bg-turmeric text-ink" : "text-neutral-700"
+              tab === "udhaar"
+                ? "border-2 border-ink bg-turmeric text-[#111111] dark:border-[#000000]"
+                : "text-neutral-700 dark:text-[#A3ACBC] dark:hover:text-[#F8F6F0]"
             } ${udhaarTabTap.armedClassName}`}
           >
             Customer Udhaar
@@ -320,7 +322,9 @@ export function KhataPage(): JSX.Element {
             onClick={ledgerTabTap.onClick}
             aria-label={ledgerTabTap.ariaLabel}
             className={`min-h-[40px] rounded-lg px-3 text-xs font-extrabold ${
-              tab === "ledger" ? "border-2 border-ink bg-turmeric text-ink" : "text-neutral-700"
+              tab === "ledger"
+                ? "border-2 border-ink bg-turmeric text-[#111111] dark:border-[#000000]"
+                : "text-neutral-700 dark:text-[#A3ACBC] dark:hover:text-[#F8F6F0]"
             } ${ledgerTabTap.armedClassName}`}
           >
             Sales &amp; Loss Ledger
@@ -329,7 +333,7 @@ export function KhataPage(): JSX.Element {
       </div>
 
       {actionMsg && (
-        <div className="rounded-xl border-2 border-ink bg-amber-50 px-3.5 py-2.5 text-xs font-bold text-ink">
+        <div className="rounded-xl border-2 border-ink bg-amber-50 px-3.5 py-2.5 text-xs font-bold text-ink dark:border-[#FBBF24] dark:bg-[#451A03] dark:text-[#FBBF24]">
           {actionMsg}
         </div>
       )}
@@ -346,10 +350,10 @@ export function KhataPage(): JSX.Element {
             className="flex flex-wrap items-center justify-between gap-3 p-4"
           >
             <div className="min-w-0 flex-1">
-              <p className="break-words text-xs font-extrabold uppercase tracking-wider text-neutral-700">
+              <p className="break-words text-xs font-extrabold uppercase tracking-wider text-neutral-700 dark:text-[#E2DDD0]">
                 Shop Total Receivable (Zero Double-Counting)
               </p>
-              <p className="mt-1 text-3xl font-extrabold text-vermilion num-mono">
+              <p className="mt-1 text-3xl font-extrabold text-vermilion num-mono dark:text-[#F87171]">
                 {formatInr(khata.total_outstanding_udhaar)}
               </p>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -376,20 +380,22 @@ export function KhataPage(): JSX.Element {
           {/* Active Udhaar Reminders */}
           {reminders && reminders.reminders.length > 0 && (
             <TactileCard tone="amberSoft" className="p-4">
-              <h3 className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-ink">
-                <Bell className="h-4 w-4 shrink-0 text-vermilion" />
+              <h3 className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-ink dark:text-[#FBBF24]">
+                <Bell className="h-4 w-4 shrink-0 text-vermilion dark:text-[#F87171]" />
                 Active Udhaar Reminders ({reminders.reminders.length})
               </h3>
               <div className="mt-2.5 flex flex-col gap-2">
                 {reminders.reminders.map((rem) => (
                   <div
                     key={rem.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-ink bg-white px-3 py-2 text-xs font-bold"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-ink bg-white px-3 py-2 text-xs font-bold dark:border-[#3E4656] dark:bg-[#1B1F27]"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="break-words font-extrabold text-ink">{rem.message}</p>
+                      <p className="break-words font-extrabold text-ink dark:text-[#F8F6F0]">
+                        {rem.message}
+                      </p>
                       {rem.due_date && (
-                        <p className="text-[11px] text-neutral-600 num-mono">
+                        <p className="text-[11px] text-neutral-600 num-mono dark:text-[#A3ACBC]">
                           Due: {rem.due_date}
                         </p>
                       )}
@@ -397,7 +403,7 @@ export function KhataPage(): JSX.Element {
                     <button
                       type="button"
                       onClick={() => void handleResolveReminder(rem.id)}
-                      className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border-2 border-ink bg-forest px-2.5 text-[11px] font-extrabold text-white"
+                      className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border-2 border-ink bg-forest px-2.5 text-[11px] font-extrabold text-white dark:border-[#E2DDD0]"
                     >
                       <Check className="h-3.5 w-3.5" /> Done
                     </button>
@@ -427,14 +433,14 @@ export function KhataPage(): JSX.Element {
                   {/* Customer Header (clean vertical stack, never collides with Household Total) */}
                   <div className="flex min-w-0 flex-col gap-1">
                     <div className="flex min-w-0 items-start justify-between gap-2">
-                      <h3 className="min-w-0 break-words text-base font-extrabold text-ink">
+                      <h3 className="min-w-0 break-words text-base font-extrabold text-ink dark:text-[#F8F6F0]">
                         {hh.primary_customer.name}
                       </h3>
                       <button
                         type="button"
                         onClick={() => toggleExpand(pid)}
                         aria-label="Toggle household transactions"
-                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-2 border-ink bg-cream text-ink"
+                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-2 border-ink bg-cream text-ink dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0]"
                       >
                         {expanded ? (
                           <ChevronUp className="h-4 w-4" />
@@ -443,20 +449,22 @@ export function KhataPage(): JSX.Element {
                         )}
                       </button>
                     </div>
-                    <p className="flex min-w-0 items-center gap-1.5 break-all text-xs font-semibold text-neutral-600 num-mono">
+                    <p className="flex min-w-0 items-center gap-1.5 break-all text-xs font-semibold text-neutral-600 num-mono dark:text-[#A3ACBC]">
                       <Phone className="h-3.5 w-3.5 shrink-0" />
                       <span>{hh.primary_customer.phone ?? "No phone linked"}</span>
                     </p>
                   </div>
 
                   {/* Dedicated Full-Width HOUSEHOLD TOTAL Tactile Summary Bar */}
-                  <div className="flex w-full flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-ink bg-cream px-3 py-2.5">
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-neutral-700">
+                  <div className="flex w-full flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-ink bg-cream px-3 py-2.5 dark:border-[#3E4656] dark:bg-[#242A35]">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-neutral-700 dark:text-[#A3ACBC]">
                       Household Total
                     </span>
                     <span
                       className={`text-xl font-extrabold num-mono ${
-                        hh.household_total_udhaar > 0 ? "text-vermilion" : "text-forest"
+                        hh.household_total_udhaar > 0
+                          ? "text-vermilion dark:text-[#F87171]"
+                          : "text-forest dark:text-[#4ADE80]"
                       }`}
                     >
                       {formatInr(hh.household_total_udhaar)}
@@ -482,19 +490,19 @@ export function KhataPage(): JSX.Element {
 
                   {/* Relatives Inline Preview */}
                   {hh.relatives.length > 0 && (
-                    <div className="min-w-0 rounded-lg border-2 border-ink bg-cream p-2.5">
-                      <p className="text-[11px] font-extrabold uppercase text-neutral-700">
+                    <div className="min-w-0 rounded-lg border-2 border-ink bg-cream p-2.5 dark:border-[#3E4656] dark:bg-[#242A35]">
+                      <p className="text-[11px] font-extrabold uppercase text-neutral-700 dark:text-[#A3ACBC]">
                         Relatives Breakdown (Zero Double-Counting)
                       </p>
                       <div className="mt-1.5 flex flex-col gap-1.5">
                         {hh.relatives.map((rel) => (
                           <div
                             key={rel.customer_id}
-                            className="flex min-w-0 flex-wrap items-center justify-between gap-1.5 text-xs font-bold"
+                            className="flex min-w-0 flex-wrap items-center justify-between gap-1.5 text-xs font-bold dark:text-[#F8F6F0]"
                           >
                             <span className="min-w-0 break-words">
                               {rel.name}{" "}
-                              <span className="rounded border border-ink bg-turmeric px-1.5 py-0.5 text-[10px]">
+                              <span className="rounded border border-ink bg-turmeric px-1.5 py-0.5 text-[10px] text-[#111111]">
                                 {rel.relation_label ?? "relative"}
                               </span>
                             </span>
@@ -502,7 +510,7 @@ export function KhataPage(): JSX.Element {
                               {rel.total_cash_paid > 0
                                 ? `${formatInr(rel.total_cash_paid)} cash • `
                                 : ""}
-                              <span className="text-vermilion">
+                              <span className="text-vermilion dark:text-[#F87171]">
                                 {formatInr(rel.direct_udhaar)} credit
                               </span>
                             </span>
@@ -524,7 +532,7 @@ export function KhataPage(): JSX.Element {
                         });
                         setUdhaarAmt(String(hh.direct_udhaar > 0 ? hh.direct_udhaar : ""));
                       }}
-                      className="inline-flex min-h-[40px] flex-1 basis-[150px] items-center justify-center gap-1 rounded-lg border-2 border-ink bg-forest px-2.5 text-xs font-extrabold text-white"
+                      className="inline-flex min-h-[40px] flex-1 basis-[150px] items-center justify-center gap-1 rounded-lg border-2 border-ink bg-forest px-2.5 text-xs font-extrabold text-white dark:border-[#E2DDD0]"
                     >
                       <IndianRupee className="h-3.5 w-3.5 shrink-0" />
                       <span>Record Repayment</span>
@@ -539,7 +547,7 @@ export function KhataPage(): JSX.Element {
                           hh.primary_customer.phone
                         )
                       }
-                      className="inline-flex min-h-[40px] flex-1 basis-[92px] items-center justify-center gap-1 rounded-lg border-2 border-ink bg-cream px-2.5 text-xs font-extrabold text-ink"
+                      className="inline-flex min-h-[40px] flex-1 basis-[92px] items-center justify-center gap-1 rounded-lg border-2 border-ink bg-cream px-2.5 text-xs font-extrabold text-ink dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0]"
                     >
                       <Phone className="h-3.5 w-3.5 shrink-0" />
                       <span>Phone</span>
@@ -553,7 +561,7 @@ export function KhataPage(): JSX.Element {
                           parentName: hh.primary_customer.name,
                         })
                       }
-                      className="inline-flex min-h-[40px] flex-1 basis-[104px] items-center justify-center gap-1 rounded-lg border-2 border-ink bg-white px-2.5 text-xs font-extrabold text-ink"
+                      className="inline-flex min-h-[40px] flex-1 basis-[104px] items-center justify-center gap-1 rounded-lg border-2 border-ink bg-white px-2.5 text-xs font-extrabold text-ink dark:border-[#E2DDD0] dark:bg-[#1B1F27] dark:text-[#F8F6F0]"
                     >
                       <UserPlus className="h-3.5 w-3.5 shrink-0" />
                       <span>+ Relative</span>
@@ -562,12 +570,12 @@ export function KhataPage(): JSX.Element {
 
                   {/* Expanded Household Transaction History */}
                   {expanded && (
-                    <div className="border-t-2 border-ink/20 pt-2.5">
-                      <p className="text-[11px] font-extrabold uppercase text-neutral-600">
+                    <div className="border-t-2 border-ink/20 pt-2.5 dark:border-[#3E4656]">
+                      <p className="text-[11px] font-extrabold uppercase text-neutral-600 dark:text-[#A3ACBC]">
                         Recent Household Transactions ({hh.recent_transactions.length})
                       </p>
                       {hh.recent_transactions.length === 0 ? (
-                        <p className="mt-1 text-xs font-semibold text-neutral-500">
+                        <p className="mt-1 text-xs font-semibold text-neutral-500 dark:text-[#A3ACBC]">
                           No udhaar transactions yet.
                         </p>
                       ) : (
@@ -575,7 +583,7 @@ export function KhataPage(): JSX.Element {
                           {hh.recent_transactions.slice(0, 6).map((t) => (
                             <div
                               key={t.id}
-                              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-ink/30 bg-cream px-2.5 py-1.5 text-[11px] font-bold"
+                              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-ink/30 bg-cream px-2.5 py-1.5 text-[11px] font-bold dark:border-[#3E4656] dark:bg-[#242A35] dark:text-[#F8F6F0]"
                             >
                               <div className="min-w-0 flex-1">
                                 <span className="break-words">
@@ -583,7 +591,7 @@ export function KhataPage(): JSX.Element {
                                   {t.relation_label ? ` [${t.relation_label}]` : ""}
                                 </span>
                                 {t.note && (
-                                  <p className="break-words text-[10px] text-neutral-600">
+                                  <p className="break-words text-[10px] text-neutral-600 dark:text-[#A3ACBC]">
                                     {t.note}
                                   </p>
                                 )}
@@ -591,8 +599,8 @@ export function KhataPage(): JSX.Element {
                               <span
                                 className={`shrink-0 num-mono ${
                                   t.txn_type === "payment_received"
-                                    ? "text-forest"
-                                    : "text-vermilion"
+                                    ? "text-forest dark:text-[#4ADE80]"
+                                    : "text-vermilion dark:text-[#F87171]"
                                 }`}
                               >
                                 {t.txn_type === "payment_received" ? "-" : "+"}
@@ -622,8 +630,10 @@ export function KhataPage(): JSX.Element {
                   key={p}
                   type="button"
                   onClick={() => setLedgerPeriod(p)}
-                  className={`min-h-[38px] rounded-lg border-2 border-ink px-3 text-xs font-extrabold capitalize ${
-                    ledgerPeriod === p ? "bg-turmeric text-ink" : "bg-cream text-ink"
+                  className={`min-h-[38px] rounded-lg border-2 border-ink px-3 text-xs font-extrabold capitalize dark:border-[#E2DDD0] ${
+                    ledgerPeriod === p
+                      ? "bg-turmeric text-[#111111]"
+                      : "bg-cream text-ink dark:bg-[#242A35] dark:text-[#F8F6F0]"
                   }`}
                 >
                   {p === "day" ? "Today" : p}
@@ -635,7 +645,7 @@ export function KhataPage(): JSX.Element {
               <a
                 href={api.getExportCsvUrl(ledgerPeriod === "all" ? undefined : ledgerPeriod)}
                 download
-                className="tactile-btn inline-flex items-center gap-1.5 bg-white px-3.5 text-xs font-extrabold text-ink"
+                className="tactile-btn inline-flex items-center gap-1.5 bg-white px-3.5 text-xs font-extrabold text-ink dark:bg-[#242A35] dark:text-[#F8F6F0]"
               >
                 <Download className="h-4 w-4" />
                 Export CSV
@@ -643,7 +653,7 @@ export function KhataPage(): JSX.Element {
               <a
                 href={api.getExportExcelUrl(ledgerPeriod === "all" ? undefined : ledgerPeriod)}
                 download
-                className="tactile-btn inline-flex items-center gap-1.5 bg-turmeric px-3.5 text-xs font-extrabold text-ink"
+                className="tactile-btn inline-flex items-center gap-1.5 bg-turmeric px-3.5 text-xs font-extrabold text-[#111111]"
               >
                 <Download className="h-4 w-4" />
                 Export Excel
@@ -666,12 +676,12 @@ export function KhataPage(): JSX.Element {
                 key={f.key}
                 type="button"
                 onClick={() => setLedgerFilter(f.key)}
-                className={`min-h-[40px] rounded-xl border-2 border-ink px-3.5 text-xs font-extrabold ${
+                className={`min-h-[40px] rounded-xl border-2 border-ink px-3.5 text-xs font-extrabold dark:border-[#E2DDD0] ${
                   ledgerFilter === f.key
                     ? f.key === "loss"
                       ? "bg-vermilion text-white"
-                      : "bg-ink text-turmeric"
-                    : "bg-white text-ink"
+                      : "bg-ink text-turmeric dark:bg-turmeric dark:text-[#111111]"
+                    : "bg-white text-ink dark:bg-[#1B1F27] dark:text-[#F8F6F0]"
                 }`}
               >
                 {f.label}
@@ -680,29 +690,37 @@ export function KhataPage(): JSX.Element {
           </div>
 
           <TactileCard tone="white" className="p-4">
-            <h3 className="text-sm font-extrabold text-ink">
+            <h3 className="text-sm font-extrabold text-ink dark:text-[#F8F6F0]">
               Ledger Entries ({filteredLedgerRows.length})
             </h3>
             <div className="mt-3 flex flex-col gap-2">
               {filteredLedgerRows.length === 0 ? (
-                <p className="py-4 text-center text-xs font-bold text-neutral-500">
+                <p className="py-4 text-center text-xs font-bold text-neutral-500 dark:text-[#A3ACBC]">
                   No ledger entries matching this filter.
                 </p>
               ) : (
                 filteredLedgerRows.map((row) => (
                   <div
                     key={row.key}
-                    className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-ink px-3 py-2.5 text-xs font-bold ${
-                      row.isLoss ? "bg-red-50" : "bg-cream"
+                    className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-ink px-3 py-2.5 text-xs font-bold dark:border-[#3E4656] ${
+                      row.isLoss
+                        ? "bg-red-50 dark:bg-[#450A0A]"
+                        : "bg-cream dark:bg-[#242A35]"
                     }`}
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="break-words font-extrabold text-ink">{row.title}</p>
-                      <p className="break-words text-[11px] text-neutral-600">{row.subtitle}</p>
+                      <p className="break-words font-extrabold text-ink dark:text-[#F8F6F0]">
+                        {row.title}
+                      </p>
+                      <p className="break-words text-[11px] text-neutral-600 dark:text-[#A3ACBC]">
+                        {row.subtitle}
+                      </p>
                     </div>
                     <span
                       className={`shrink-0 text-sm font-extrabold num-mono ${
-                        row.isLoss ? "text-vermilion" : "text-ink"
+                        row.isLoss
+                          ? "text-vermilion dark:text-[#F87171]"
+                          : "text-ink dark:text-[#F8F6F0]"
                       }`}
                     >
                       {formatInr(row.amount)}
@@ -717,10 +735,10 @@ export function KhataPage(): JSX.Element {
 
       {/* MODAL: Add Udhaar / Record Repayment */}
       {udhaarModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4">
-          <div className="w-full max-w-md rounded-2xl border-2 border-ink bg-cream p-5 shadow-tactile-lg">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4 dark:bg-black/75">
+          <div className="w-full max-w-md rounded-2xl border-2 border-ink bg-cream p-5 shadow-tactile-lg dark:border-[#E2DDD0] dark:bg-[#1B1F27]">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-ink">
+              <h3 className="text-base font-extrabold text-ink dark:text-[#F8F6F0]">
                 {udhaarModal.mode === "payment_received"
                   ? "Record Udhaar Repayment"
                   : "Add New Udhaar"}
@@ -728,7 +746,7 @@ export function KhataPage(): JSX.Element {
               <button
                 type="button"
                 onClick={() => setUdhaarModal(null)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border-2 border-ink bg-white"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border-2 border-ink bg-white text-ink dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -742,7 +760,7 @@ export function KhataPage(): JSX.Element {
                   setUdhaarModal({ ...udhaarModal, customerName: e.target.value })
                 }
                 placeholder="Customer name"
-                className="h-12 rounded-xl border-2 border-ink bg-white px-3 text-sm font-bold"
+                className="h-12 rounded-xl border-2 border-ink bg-white px-3 text-sm font-bold text-ink dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0] dark:placeholder:text-[#A3ACBC]"
               />
               <input
                 type="number"
@@ -750,7 +768,7 @@ export function KhataPage(): JSX.Element {
                 value={udhaarAmt}
                 onChange={(e) => setUdhaarAmt(e.target.value)}
                 placeholder="Amount (₹)"
-                className="h-12 rounded-xl border-2 border-ink bg-white px-3 text-sm font-bold num-mono"
+                className="h-12 rounded-xl border-2 border-ink bg-white px-3 text-sm font-bold text-ink num-mono dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0] dark:placeholder:text-[#A3ACBC]"
               />
               {udhaarModal.mode === "payment_received" && (
                 <div className="grid grid-cols-2 gap-2">
@@ -760,7 +778,9 @@ export function KhataPage(): JSX.Element {
                       type="button"
                       onClick={() => setUdhaarPayMode(mode)}
                       className={`tactile-btn text-xs font-extrabold uppercase ${
-                        udhaarPayMode === mode ? "bg-forest text-white" : "bg-white text-ink"
+                        udhaarPayMode === mode
+                          ? "bg-forest text-white"
+                          : "bg-white text-ink dark:bg-[#242A35] dark:text-[#F8F6F0]"
                       }`}
                     >
                       {mode}
@@ -773,13 +793,13 @@ export function KhataPage(): JSX.Element {
                 value={udhaarNote}
                 onChange={(e) => setUdhaarNote(e.target.value)}
                 placeholder="Note (optional)"
-                className="h-11 rounded-xl border-2 border-ink bg-white px-3 text-xs font-bold"
+                className="h-11 rounded-xl border-2 border-ink bg-white px-3 text-xs font-bold text-ink dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0] dark:placeholder:text-[#A3ACBC]"
               />
               <button
                 type="button"
                 disabled={submitting}
                 onClick={() => void handleSubmitUdhaar()}
-                className="tactile-btn bg-ink text-sm font-extrabold text-turmeric"
+                className="tactile-btn bg-ink text-sm font-extrabold text-turmeric dark:bg-turmeric dark:text-[#111111]"
               >
                 {submitting ? "Saving..." : "Save Entry"}
               </button>
@@ -790,16 +810,16 @@ export function KhataPage(): JSX.Element {
 
       {/* MODAL: Link Family Relative */}
       {relativeModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4">
-          <div className="w-full max-w-md rounded-2xl border-2 border-ink bg-cream p-5 shadow-tactile-lg">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4 dark:bg-black/75">
+          <div className="w-full max-w-md rounded-2xl border-2 border-ink bg-cream p-5 shadow-tactile-lg dark:border-[#E2DDD0] dark:bg-[#1B1F27]">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-ink">
+              <h3 className="text-base font-extrabold text-ink dark:text-[#F8F6F0]">
                 Link Relative to {relativeModal.parentName}
               </h3>
               <button
                 type="button"
                 onClick={() => setRelativeModal(null)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border-2 border-ink bg-white"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border-2 border-ink bg-white text-ink dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -810,27 +830,27 @@ export function KhataPage(): JSX.Element {
                 value={relName}
                 onChange={(e) => setRelName(e.target.value)}
                 placeholder="Relative Name (e.g. Mohan)"
-                className="h-12 rounded-xl border-2 border-ink bg-white px-3 text-sm font-bold"
+                className="h-12 rounded-xl border-2 border-ink bg-white px-3 text-sm font-bold text-ink dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0] dark:placeholder:text-[#A3ACBC]"
               />
               <input
                 type="text"
                 value={relLabel}
                 onChange={(e) => setRelLabel(e.target.value)}
                 placeholder="Relation (ladka / beta / patni / bhai)"
-                className="h-12 rounded-xl border-2 border-ink bg-white px-3 text-sm font-bold"
+                className="h-12 rounded-xl border-2 border-ink bg-white px-3 text-sm font-bold text-ink dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0] dark:placeholder:text-[#A3ACBC]"
               />
               <input
                 type="tel"
                 value={relPhone}
                 onChange={(e) => setRelPhone(e.target.value)}
                 placeholder="Phone (optional)"
-                className="h-12 rounded-xl border-2 border-ink bg-white px-3 text-sm font-bold num-mono"
+                className="h-12 rounded-xl border-2 border-ink bg-white px-3 text-sm font-bold text-ink num-mono dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0] dark:placeholder:text-[#A3ACBC]"
               />
               <button
                 type="button"
                 disabled={submitting}
                 onClick={() => void handleSubmitRelative()}
-                className="tactile-btn bg-indigoDeep text-sm font-extrabold text-white"
+                className="tactile-btn bg-indigoDeep text-sm font-extrabold text-white dark:bg-[#2563EB]"
               >
                 {submitting ? "Linking..." : "Link Family Member"}
               </button>
@@ -841,16 +861,16 @@ export function KhataPage(): JSX.Element {
 
       {/* MODAL: Save Phone Contact Fallback */}
       {contactModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4">
-          <div className="w-full max-w-sm rounded-2xl border-2 border-ink bg-cream p-5 shadow-tactile-lg">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4 dark:bg-black/75">
+          <div className="w-full max-w-sm rounded-2xl border-2 border-ink bg-cream p-5 shadow-tactile-lg dark:border-[#E2DDD0] dark:bg-[#1B1F27]">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-ink">
+              <h3 className="text-base font-extrabold text-ink dark:text-[#F8F6F0]">
                 Link Phone for {contactModal.customerName}
               </h3>
               <button
                 type="button"
                 onClick={() => setContactModal(null)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border-2 border-ink bg-white"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border-2 border-ink bg-white text-ink dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -863,7 +883,7 @@ export function KhataPage(): JSX.Element {
                   setContactModal({ ...contactModal, phone: e.target.value })
                 }
                 placeholder="10-digit mobile number"
-                className="h-12 rounded-xl border-2 border-ink bg-white px-3 text-sm font-bold num-mono"
+                className="h-12 rounded-xl border-2 border-ink bg-white px-3 text-sm font-bold text-ink num-mono dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0] dark:placeholder:text-[#A3ACBC]"
               />
               <button
                 type="button"

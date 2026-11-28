@@ -6,9 +6,11 @@ import {
   LayoutDashboard,
   Lock,
   Monitor,
+  Moon,
   Package,
   Settings,
   Smartphone,
+  Sun,
   Volume2,
   VolumeX,
   X,
@@ -21,6 +23,7 @@ import { VoiceConsole } from "./VoiceConsole";
 import { VoiceMicButton } from "./VoiceMicButton";
 import { useAudioAssist } from "../context/AudioAssistContext";
 import { useShop } from "../context/ShopContext";
+import { useTheme } from "../context/ThemeContext";
 import { useTapToSpeak } from "../hooks/useTapToSpeak";
 import { getLanguageMeta } from "../lib/languages";
 
@@ -113,7 +116,9 @@ function MobileTabButton({
       onClick={tap.onClick}
       aria-label={tap.ariaLabel}
       className={`flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-[11px] font-extrabold ${
-        active ? "bg-turmeric text-ink border-2 border-ink" : "text-ink"
+        active
+          ? "border-2 border-ink bg-turmeric text-[#111111] dark:border-[#000000]"
+          : "text-ink dark:text-[#F8F6F0]"
       } ${tap.armedClassName}`}
     >
       <Icon className="h-5 w-5" />
@@ -127,6 +132,7 @@ export function AppShell(): JSX.Element {
   const navigate = useNavigate();
   const { shop, lockShop, previewMode, setPreviewMode } = useShop();
   const { language, setLanguage, muted, toggleMute, bolkarBataoEnabled } = useAudioAssist();
+  const { isDark, toggleTheme } = useTheme();
   const [voiceSheetOpen, setVoiceSheetOpen] = useState<boolean>(false);
 
   const langMeta = getLanguageMeta(language);
@@ -141,13 +147,25 @@ export function AppShell(): JSX.Element {
     navigate("/", { replace: true });
   };
 
+  const desktopThemeTap = useTapToSpeak({
+    id: "desktop-toggle-theme",
+    spokenLabel: isDark ? "Light Ledger mode chalu karein" : "Dark mode chalu karein",
+    onAction: toggleTheme,
+  });
+
+  const mobileThemeTap = useTapToSpeak({
+    id: "mobile-toggle-theme",
+    spokenLabel: isDark ? "Light Ledger mode chalu karein" : "Dark mode chalu karein",
+    onAction: toggleTheme,
+  });
+
   const isMobilePreviewForced = previewMode === "mobile";
 
   return (
-    <div className="min-h-screen w-full bg-cream text-ink">
+    <div className="min-h-screen w-full bg-cream text-ink dark:bg-[#111318] dark:text-[#F8F6F0]">
       {/* Desktop Mentor Bar when Mobile Preview is active */}
       {isMobilePreviewForced && (
-        <div className="hidden items-center justify-between border-b-2 border-ink bg-ink px-6 py-2.5 text-cream lg:flex">
+        <div className="hidden items-center justify-between border-b-2 border-ink bg-ink px-6 py-2.5 text-cream dark:border-[#3E4656] dark:bg-[#0B0D11] lg:flex">
           <div className="flex items-center gap-2 text-xs font-extrabold">
             <Smartphone className="h-4 w-4 text-turmeric" />
             <span>Mobile PWA Live Preview (390px Tactile Frame)</span>
@@ -155,7 +173,7 @@ export function AppShell(): JSX.Element {
           <button
             type="button"
             onClick={() => setPreviewMode("desktop")}
-            className="inline-flex items-center gap-2 rounded-lg border-2 border-ink bg-turmeric px-3.5 py-1.5 text-xs font-extrabold text-ink shadow-tactile-sm"
+            className="inline-flex items-center gap-2 rounded-lg border-2 border-ink bg-turmeric px-3.5 py-1.5 text-xs font-extrabold text-[#111111] shadow-tactile-sm dark:border-[#000000]"
           >
             <Monitor className="h-4 w-4" />
             Switch to Desktop Cockpit
@@ -169,10 +187,10 @@ export function AppShell(): JSX.Element {
       {!isMobilePreviewForced && (
         <div className="hidden min-h-screen w-full lg:grid lg:grid-cols-[220px_minmax(0,1fr)_380px]">
           {/* Left Black Rail (220px) */}
-          <aside className="flex flex-col justify-between border-r-2 border-ink bg-ink p-4 text-cream">
+          <aside className="flex flex-col justify-between border-r-2 border-ink bg-ink p-4 text-cream dark:border-[#3E4656] dark:bg-[#0B0D11]">
             <div>
               <div className="flex items-center gap-2.5 border-b border-white/20 pb-4">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-turmeric bg-cream p-1">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-turmeric bg-[#FFFDF7] p-1">
                   <img
                     src="/icons/logo.png"
                     alt="DukaanAwaaz Logo"
@@ -207,7 +225,7 @@ export function AppShell(): JSX.Element {
                 onClick={() => navigate("/settings")}
                 className={`flex min-h-[48px] w-full items-center gap-3 rounded-xl border-2 px-3.5 text-sm font-extrabold ${
                   location.pathname === "/settings"
-                    ? "border-ink bg-turmeric text-ink"
+                    ? "border-ink bg-turmeric text-[#111111]"
                     : "border-white/20 text-cream hover:bg-white/10"
                 }`}
               >
@@ -227,14 +245,14 @@ export function AppShell(): JSX.Element {
           </aside>
 
           {/* Fluid Center Workspace */}
-          <div className="flex min-w-0 flex-col bg-cream">
-            <header className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-ink bg-white px-5 py-3">
+          <div className="flex min-w-0 flex-col bg-cream dark:bg-[#111318]">
+            <header className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-ink bg-white px-5 py-3 dark:border-[#E2DDD0] dark:bg-[#1B1F27]">
               <div className="flex min-w-0 items-center gap-2">
-                <h1 className="truncate text-base font-extrabold text-ink">
+                <h1 className="truncate text-base font-extrabold text-ink dark:text-[#F8F6F0]">
                   {shopName}
                 </h1>
                 {bolkarBataoEnabled && (
-                  <span className="rounded-md border-2 border-ink bg-indigoDeep px-2 py-0.5 text-[11px] font-extrabold text-white">
+                  <span className="rounded-md border-2 border-ink bg-indigoDeep px-2 py-0.5 text-[11px] font-extrabold text-white dark:border-[#60A5FA] dark:bg-[#172554] dark:text-[#60A5FA]">
                     🔊 Bolkar Batao ON
                   </span>
                 )}
@@ -245,7 +263,7 @@ export function AppShell(): JSX.Element {
                 <button
                   type="button"
                   onClick={() => setPreviewMode("mobile")}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-lg border-2 border-ink bg-cream px-3 text-xs font-extrabold text-ink shadow-tactile-sm hover:bg-turmeric"
+                  className="inline-flex h-11 items-center gap-1.5 rounded-lg border-2 border-ink bg-cream px-3 text-xs font-extrabold text-ink shadow-tactile-sm hover:bg-turmeric dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0] dark:hover:bg-turmeric dark:hover:text-[#111111]"
                   title="Preview Mobile PWA layout"
                 >
                   <Smartphone className="h-4 w-4" />
@@ -255,18 +273,32 @@ export function AppShell(): JSX.Element {
                 <button
                   type="button"
                   onClick={cycleQuickLanguage}
-                  className="inline-flex h-10 items-center rounded-lg border-2 border-ink bg-white px-3 text-xs font-extrabold text-ink shadow-tactile-sm num-mono"
+                  className="inline-flex h-11 items-center rounded-lg border-2 border-ink bg-white px-3 text-xs font-extrabold text-ink shadow-tactile-sm num-mono dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0]"
                 >
                   {langMeta.shortCode}
                 </button>
 
                 <button
                   type="button"
+                  onClick={desktopThemeTap.onClick}
+                  aria-label={desktopThemeTap.ariaLabel}
+                  title={isDark ? "Switch to Light Ledger Mode" : "Switch to Dark Mode"}
+                  className={`inline-flex h-11 w-11 items-center justify-center rounded-lg border-2 border-ink bg-white text-ink shadow-tactile-sm hover:bg-turmeric dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-turmeric dark:hover:bg-turmeric dark:hover:text-[#111111] ${desktopThemeTap.armedClassName}`}
+                >
+                  {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                </button>
+
+                <button
+                  type="button"
                   onClick={toggleMute}
                   aria-label={muted ? "Unmute audio assist" : "Mute audio assist"}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg border-2 border-ink bg-white text-ink shadow-tactile-sm"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-lg border-2 border-ink bg-white text-ink shadow-tactile-sm dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0]"
                 >
-                  {muted ? <VolumeX className="h-4 w-4 text-vermilion" /> : <Volume2 className="h-4 w-4" />}
+                  {muted ? (
+                    <VolumeX className="h-4 w-4 text-vermilion dark:text-[#F87171]" />
+                  ) : (
+                    <Volume2 className="h-4 w-4" />
+                  )}
                 </button>
               </div>
             </header>
@@ -281,7 +313,7 @@ export function AppShell(): JSX.Element {
           </div>
 
           {/* Pinned Right 380px Wispr Flow Voice Console */}
-          <aside className="sticky top-0 h-screen border-l-2 border-ink bg-cream">
+          <aside className="sticky top-0 h-screen border-l-2 border-ink bg-cream dark:border-[#E2DDD0] dark:bg-[#111318]">
             <VoiceConsole enableSpaceHotkey />
           </aside>
         </div>
@@ -293,49 +325,62 @@ export function AppShell(): JSX.Element {
       <div
         className={
           isMobilePreviewForced
-            ? "mx-auto my-6 flex h-[844px] w-[390px] max-w-full flex-col overflow-hidden rounded-[28px] border-4 border-ink bg-cream shadow-tactile-lg"
-            : "flex min-h-screen w-full flex-col bg-cream lg:hidden"
+            ? "mx-auto my-6 flex h-[844px] w-[390px] max-w-full flex-col overflow-hidden rounded-[28px] border-4 border-ink bg-cream shadow-tactile-lg dark:border-[#E2DDD0] dark:bg-[#111318]"
+            : "flex min-h-screen w-full flex-col bg-cream dark:bg-[#111318] lg:hidden"
         }
       >
         {/* Mobile Top Bar */}
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b-2 border-ink bg-white px-3 py-2.5">
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-1.5 border-b-2 border-ink bg-white px-2.5 py-2.5 dark:border-[#E2DDD0] dark:bg-[#1B1F27]">
           <div className="flex min-w-0 items-center gap-2">
             <img
               src="/icons/logo.png"
               alt="DukaanAwaaz"
-              className="h-9 w-9 shrink-0 rounded-lg border-2 border-ink bg-cream p-0.5 object-contain"
+              className="h-9 w-9 shrink-0 rounded-lg border-2 border-ink bg-[#FFFDF7] p-0.5 object-contain dark:border-[#E2DDD0]"
             />
             <div className="min-w-0">
-              <p className="truncate text-sm font-extrabold leading-tight text-ink">
+              <p className="truncate text-sm font-extrabold leading-tight text-ink dark:text-[#F8F6F0]">
                 {shopName}
               </p>
-              <p className="text-[10px] font-bold text-neutral-600">
+              <p className="truncate text-[10px] font-bold text-neutral-600 dark:text-[#A3ACBC]">
                 {bolkarBataoEnabled ? "🔊 Bolkar Batao ON" : "DukaanAwaaz PWA"}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1">
             <button
               type="button"
               onClick={cycleQuickLanguage}
-              className="inline-flex h-10 min-w-[40px] items-center justify-center rounded-lg border-2 border-ink bg-cream px-2 text-xs font-extrabold num-mono"
+              className="inline-flex h-10 min-w-[36px] items-center justify-center rounded-lg border-2 border-ink bg-cream px-1.5 text-xs font-extrabold text-ink num-mono dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0]"
             >
               {langMeta.shortCode}
             </button>
             <button
               type="button"
+              onClick={mobileThemeTap.onClick}
+              aria-label={mobileThemeTap.ariaLabel}
+              title={isDark ? "Switch to Light Ledger Mode" : "Switch to Dark Mode"}
+              className={`inline-flex h-10 w-10 items-center justify-center rounded-lg border-2 border-ink bg-white text-ink dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-turmeric ${mobileThemeTap.armedClassName}`}
+            >
+              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+            <button
+              type="button"
               onClick={toggleMute}
               aria-label={muted ? "Unmute voice" : "Mute voice"}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border-2 border-ink bg-white"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border-2 border-ink bg-white text-ink dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0]"
             >
-              {muted ? <VolumeX className="h-4 w-4 text-vermilion" /> : <Volume2 className="h-4 w-4" />}
+              {muted ? (
+                <VolumeX className="h-4 w-4 text-vermilion dark:text-[#F87171]" />
+              ) : (
+                <Volume2 className="h-4 w-4" />
+              )}
             </button>
             <button
               type="button"
               onClick={() => navigate("/settings")}
               aria-label="Settings"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border-2 border-ink bg-white"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border-2 border-ink bg-white text-ink dark:border-[#E2DDD0] dark:bg-[#242A35] dark:text-[#F8F6F0]"
             >
               <Settings className="h-4 w-4" />
             </button>
@@ -343,7 +388,7 @@ export function AppShell(): JSX.Element {
               type="button"
               onClick={handleLock}
               aria-label="Lock Shop"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border-2 border-ink bg-red-50 text-vermilion"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border-2 border-ink bg-red-50 text-vermilion dark:border-[#F87171] dark:bg-[#450A0A] dark:text-[#F87171]"
             >
               <Lock className="h-4 w-4" />
             </button>
@@ -364,7 +409,7 @@ export function AppShell(): JSX.Element {
           aria-label="Mobile bottom navigation"
           className={`${
             isMobilePreviewForced ? "sticky bottom-0" : "fixed bottom-0 left-0 right-0"
-          } z-30 border-t-2 border-ink bg-white px-2 pb-2 pt-1.5`}
+          } z-30 border-t-2 border-ink bg-white px-2 pb-2 pt-1.5 dark:border-[#E2DDD0] dark:bg-[#1B1F27]`}
         >
           <div className="mx-auto flex max-w-md items-center justify-between gap-1">
             <MobileTabButton
@@ -405,18 +450,18 @@ export function AppShell(): JSX.Element {
           <div
             className={`${
               isMobilePreviewForced ? "absolute inset-0" : "fixed inset-0"
-            } z-40 flex flex-col justify-end bg-ink/60`}
+            } z-40 flex flex-col justify-end bg-ink/60 dark:bg-black/75`}
           >
-            <div className="flex max-h-[85%] flex-col overflow-hidden rounded-t-2xl border-t-2 border-ink bg-cream">
-              <div className="flex items-center justify-between border-b-2 border-ink bg-turmeric px-4 py-2.5">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-ink">
+            <div className="flex max-h-[85%] flex-col overflow-hidden rounded-t-2xl border-t-2 border-ink bg-cream dark:border-[#E2DDD0] dark:bg-[#111318]">
+              <div className="flex items-center justify-between border-b-2 border-ink bg-turmeric px-4 py-2.5 dark:border-[#000000]">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-[#111111]">
                   DukaanAwaaz Voice Sheet
                 </span>
                 <button
                   type="button"
                   onClick={() => setVoiceSheetOpen(false)}
                   aria-label="Close voice sheet"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border-2 border-ink bg-white text-ink"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border-2 border-ink bg-white text-ink dark:border-[#000000]"
                 >
                   <X className="h-4 w-4" />
                 </button>

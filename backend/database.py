@@ -15,6 +15,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 DEFAULT_DATABASE_URL = "sqlite:///./data/dukaanawaaz.db"
+VERCEL_DEFAULT_DATABASE_URL = "sqlite:////tmp/dukaanawaaz.db"
 
 
 class Base(DeclarativeBase):
@@ -24,7 +25,12 @@ class Base(DeclarativeBase):
 def get_database_url() -> str:
     """Resolve DATABASE_URL from environment with zero-key default fallback."""
     url = os.getenv("DATABASE_URL", "").strip()
-    return url or DEFAULT_DATABASE_URL
+    if url:
+        return url
+    # Vercel Serverless Functions have a read-only deployment filesystem except /tmp.
+    if os.getenv("VERCEL"):
+        return VERCEL_DEFAULT_DATABASE_URL
+    return DEFAULT_DATABASE_URL
 
 
 def _ensure_sqlite_parent_dir(db_url: str) -> None:

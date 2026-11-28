@@ -4,15 +4,28 @@ from __future__ import annotations
 
 import os
 import sys
+import types
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal, Optional
 
-# Ensure repository root is importable whether run as `uvicorn backend.main:app`
-# from repo root or `uvicorn main:app` from inside `backend/`.
-_REPO_ROOT = str(Path(__file__).resolve().parent.parent)
-if _REPO_ROOT not in sys.path:
-    sys.path.insert(0, _REPO_ROOT)
+# Ensure `backend.*` imports work in all run modes:
+# - `uvicorn backend.main:app` from repo root
+# - `uvicorn main:app` from inside `backend/` (local or Docker)
+# - Vercel Services (`root: "backend"`), where the service root may not be named `backend`
+_THIS_DIR = Path(__file__).resolve().parent
+_REPO_ROOT = str(_THIS_DIR.parent)
+if _THIS_DIR.name == "backend":
+    if _REPO_ROOT not in sys.path:
+        sys.path.insert(0, _REPO_ROOT)
+elif "backend" not in sys.modules:
+    _backend_pkg = types.ModuleType("backend")
+    _backend_pkg.__path__ = [str(_THIS_DIR)]
+    _backend_pkg.__package__ = "backend"
+    _init_file = _THIS_DIR / "__init__.py"
+    if _init_file.is_file():
+        _backend_pkg.__file__ = str(_init_file)
+    sys.modules["backend"] = _backend_pkg
 
 from dotenv import load_dotenv
 

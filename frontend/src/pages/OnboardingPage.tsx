@@ -264,7 +264,7 @@ export function OnboardingPage(): JSX.Element {
               </button>
             </div>
 
-            {/* Pan-India Language, Male/Female Voice, Engine & Speed Controls */}
+            {/* Pan-India Language, Male/Female Voice & Speed Controls */}
             <VoiceSettingsPanel idPrefix="onboarding" syncToBackend={false} />
 
             {/* Step-Learn Toggle */}

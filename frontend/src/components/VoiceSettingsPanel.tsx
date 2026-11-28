@@ -1,11 +1,7 @@
-import { Cpu, Gauge, Globe, Laptop, Volume2 } from "lucide-react";
+import { Gauge, Globe, Volume2 } from "lucide-react";
 import { StatusTag } from "./StatusTag";
 import { TactileCard } from "./TactileCard";
-import {
-  useAudioAssist,
-  type SpeechSpeed,
-  type VoiceEngine,
-} from "../context/AudioAssistContext";
+import { useAudioAssist, type SpeechSpeed } from "../context/AudioAssistContext";
 import { useShop } from "../context/ShopContext";
 import { useTapToSpeak } from "../hooks/useTapToSpeak";
 import type { VoiceGender } from "../lib/api";
@@ -51,7 +47,7 @@ function TactileVoiceButton({
 }
 
 /**
- * Reusable Tactile Ledger Voice & Language Switcher used in Settings and Onboarding Screen 0.
+ * Tactile Ledger Pan-India Voice & Language Switcher powered exclusively by backend POST /api/tts.
  */
 export function VoiceSettingsPanel({
   idPrefix = "voice-settings",
@@ -63,11 +59,6 @@ export function VoiceSettingsPanel({
     setLanguage,
     voiceGender,
     setVoiceGender,
-    voiceEngine,
-    setVoiceEngine,
-    browserVoiceName,
-    setBrowserVoiceName,
-    availableBrowserVoices,
     speechSpeed,
     setSpeechSpeed,
     testVoice,
@@ -93,11 +84,6 @@ export function VoiceSettingsPanel({
       });
     }
     testVoice({ gender: nextGender });
-  };
-
-  const handleEngineChange = (nextEngine: VoiceEngine) => {
-    setVoiceEngine(nextEngine);
-    testVoice({ engine: nextEngine });
   };
 
   const handleSpeedChange = (nextSpeed: SpeechSpeed) => {
@@ -154,7 +140,7 @@ export function VoiceSettingsPanel({
         </div>
       </TactileCard>
 
-      {/* 2. Male / Female Voice Selection */}
+      {/* 2. Voice Gender Toggle (Male / Female) */}
       <TactileCard tone="white" className="p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -162,7 +148,7 @@ export function VoiceSettingsPanel({
               Voice Selection (Male / Female)
             </h3>
             <p className="text-xs font-medium text-neutral-600">
-              Natural Indian Male &amp; Female neural voices for {currentLangMeta.label}.
+              HD Pan-India neural voices for {currentLangMeta.label}.
             </p>
           </div>
           <StatusTag tone="indigo">
@@ -214,97 +200,7 @@ export function VoiceSettingsPanel({
         </div>
       </TactileCard>
 
-      {/* 3. Voice Engine Toggle + Device Voice Picker */}
-      <TactileCard tone="white" className="p-4 sm:p-5">
-        <h3 className="text-base font-extrabold text-ink">Voice Engine</h3>
-        <p className="text-xs font-medium text-neutral-600">
-          HD Pan-India Neural runs free with zero API keys and falls back offline to Device Voice.
-        </p>
-
-        <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-          <TactileVoiceButton
-            id={`${idPrefix}-engine-neural`}
-            spokenLabel="HD Pan-India Neural Voice (Free)"
-            active={voiceEngine === "neural"}
-            onSelect={() => handleEngineChange("neural")}
-            className={`flex items-center gap-2.5 ${
-              voiceEngine === "neural"
-                ? "bg-forest text-white"
-                : "bg-cream text-ink hover:bg-white"
-            }`}
-          >
-            <Cpu className="h-5 w-5 shrink-0" />
-            <div>
-              <p className="text-sm font-extrabold leading-tight">
-                HD Pan-India Neural (Free)
-              </p>
-              <p
-                className={`text-[11px] font-semibold ${
-                  voiceEngine === "neural" ? "text-green-100" : "text-neutral-600"
-                }`}
-              >
-                Zero-key edge-tts + gTTS fallback
-              </p>
-            </div>
-          </TactileVoiceButton>
-
-          <TactileVoiceButton
-            id={`${idPrefix}-engine-browser`}
-            spokenLabel="Device Voice — Mac Rishi ya Lekha offline voice"
-            active={voiceEngine === "browser"}
-            onSelect={() => handleEngineChange("browser")}
-            className={`flex items-center gap-2.5 ${
-              voiceEngine === "browser"
-                ? "bg-indigoDeep text-white"
-                : "bg-cream text-ink hover:bg-white"
-            }`}
-          >
-            <Laptop className="h-5 w-5 shrink-0" />
-            <div>
-              <p className="text-sm font-extrabold leading-tight">
-                Device Voice (Mac Rishi / Lekha)
-              </p>
-              <p
-                className={`text-[11px] font-semibold ${
-                  voiceEngine === "browser" ? "text-blue-100" : "text-neutral-600"
-                }`}
-              >
-                100% offline browser speech synthesis
-              </p>
-            </div>
-          </TactileVoiceButton>
-        </div>
-
-        {voiceEngine === "browser" && (
-          <div className="mt-3 rounded-xl border-2 border-ink bg-cream p-3">
-            <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-extrabold text-ink">
-                System / Browser Voice ({availableBrowserVoices.length} detected)
-              </span>
-              <select
-                value={browserVoiceName}
-                onChange={(e) => {
-                  const chosen = e.target.value;
-                  setBrowserVoiceName(chosen);
-                  testVoice({ engine: "browser", browserVoiceName: chosen });
-                }}
-                className="h-12 rounded-xl border-2 border-ink bg-white px-3 text-sm font-bold text-ink"
-              >
-                <option value="">
-                  Auto-Pick Best Indian Voice (Rishi / Lekha / Veena)
-                </option>
-                {availableBrowserVoices.map((v) => (
-                  <option key={`${v.name}-${v.lang}`} value={v.name}>
-                    {v.name} ({v.lang})
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-        )}
-      </TactileCard>
-
-      {/* 4. Speech Speed + Test Voice Button */}
+      {/* 3. Speech Speed + Test Voice Button */}
       <TactileCard tone="white" className="flex flex-wrap items-center justify-between gap-3 p-4">
         <div>
           <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-ink">

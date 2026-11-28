@@ -308,7 +308,7 @@ async def synthesize_speech_with_meta(
             return audio, f"gtts:{lang_key}", "gtts"
     except Exception as exc:
         raise ServiceError(
-            f"TTS service unavailable (offline or upstream error): {exc}",
+            f"Voice requires internet connection (TTS service unavailable: {exc})",
             status_code=503,
             code="tts_unavailable",
         ) from exc

@@ -11,7 +11,6 @@ import { api, type SpeechRate, type VoiceGender } from "../lib/api";
 import { getLanguageMeta } from "../lib/languages";
 
 export type SpeechSpeed = SpeechRate;
-export type VoiceEngine = "neural" | "browser";
 
 export interface StepLearnItem {
   title: string;
@@ -36,8 +35,6 @@ export const STEP_LEARN_STEPS: readonly StepLearnItem[] = [
 interface StoredAudioPrefs {
   language: string;
   voiceGender: VoiceGender;
-  voiceEngine: VoiceEngine;
-  browserVoiceName: string;
   speechSpeed: SpeechSpeed;
 }
 
@@ -47,22 +44,30 @@ function loadStoredPrefs(): StoredAudioPrefs {
   const defaults: StoredAudioPrefs = {
     language: "hi-IN",
     voiceGender: "female",
-    voiceEngine: "neural",
-    browserVoiceName: "",
     speechSpeed: "normal",
   };
   if (typeof window === "undefined") return defaults;
   try {
+    // Clear any legacy standalone keys if previously set
+    window.localStorage.removeItem("voiceEngine");
+    window.localStorage.removeItem("browserVoiceName");
+
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaults;
-    const parsed = JSON.parse(raw) as Partial<StoredAudioPrefs>;
-    return {
-      language: typeof parsed.language === "string" && parsed.language ? parsed.language : defaults.language,
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    const cleaned: StoredAudioPrefs = {
+      language:
+        typeof parsed.language === "string" && parsed.language.trim()
+          ? parsed.language
+          : defaults.language,
       voiceGender: parsed.voiceGender === "male" ? "male" : "female",
-      voiceEngine: parsed.voiceEngine === "browser" ? "browser" : "neural",
-      browserVoiceName: typeof parsed.browserVoiceName === "string" ? parsed.browserVoiceName : "",
       speechSpeed: parsed.speechSpeed === "slow" ? "slow" : "normal",
     };
+    // Strip legacy properties (e.g. voiceEngine, browserVoiceName) immediately
+    if ("voiceEngine" in parsed || "browserVoiceName" in parsed) {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned));
+    }
+    return cleaned;
   } catch {
     return defaults;
   }
@@ -71,9 +76,7 @@ function loadStoredPrefs(): StoredAudioPrefs {
 export interface SpeakOverrides {
   language?: string;
   gender?: VoiceGender;
-  engine?: VoiceEngine;
   speed?: SpeechSpeed;
-  browserVoiceName?: string;
 }
 
 interface AudioAssistContextValue {
@@ -87,13 +90,9 @@ interface AudioAssistContextValue {
   setLanguage: (langCode: string) => void;
   voiceGender: VoiceGender;
   setVoiceGender: (gender: VoiceGender) => void;
-  voiceEngine: VoiceEngine;
-  setVoiceEngine: (engine: VoiceEngine) => void;
-  browserVoiceName: string;
-  setBrowserVoiceName: (name: string) => void;
-  availableBrowserVoices: SpeechSynthesisVoice[];
   armedId: string | null;
   speakingText: string | null;
+  offlineToast: string | null;
   isSpeaking: boolean;
   speak: (text: string, overrideLangOrOpts?: string | SpeakOverrides) => void;
   testVoice: (overrides?: SpeakOverrides) => void;
@@ -111,67 +110,6 @@ interface AudioAssistContextValue {
 
 const AudioAssistContext = createContext<AudioAssistContextValue | null>(null);
 
-function selectBestBrowserVoice(
-  voices: SpeechSynthesisVoice[],
-  targetLang: string,
-  gender: VoiceGender,
-  preferredName: string
-): SpeechSynthesisVoice | null {
-  if (voices.length === 0) return null;
-
-  // 1. Explicit user-selected browser voice
-  if (preferredName.trim()) {
-    const exactNamed = voices.find((v) => v.name === preferredName);
-    if (exactNamed) return exactNamed;
-  }
-
-  // 2. Prioritized macOS / OS Indian male & female voices
-  const priorityNames =
-    gender === "male"
-      ? ["rishi (enhanced)", "rishi", "prabhat", "madhur", "hemanth"]
-      : ["lekha (enhanced)", "lekha", "veena (enhanced)", "veena", "neerja", "swara", "sangeeta"];
-
-  const prefix = targetLang.split("-")[0].toLowerCase();
-
-  // Prefer matching target language + prioritized name first
-  for (const needle of priorityNames) {
-    const matchInLang = voices.find(
-      (v) => v.name.toLowerCase().includes(needle) && v.lang.toLowerCase().startsWith(prefix)
-    );
-    if (matchInLang) return matchInLang;
-  }
-
-  // For Hindi / Hinglish / Indian English, prioritize Rishi (male) or Lekha/Veena (female)
-  if (prefix === "hi" || prefix === "en") {
-    for (const needle of priorityNames) {
-      const indianMatch = voices.find(
-        (v) =>
-          v.name.toLowerCase().includes(needle) &&
-          (v.lang.toLowerCase().includes("-in") || v.lang.toLowerCase().startsWith("hi"))
-      );
-      if (indianMatch) return indianMatch;
-    }
-    for (const needle of priorityNames) {
-      const anyMatch = voices.find((v) => v.name.toLowerCase().includes(needle));
-      if (anyMatch) return anyMatch;
-    }
-  }
-
-  // 3. Exact BCP-47 language match
-  const exact = voices.find((v) => v.lang.toLowerCase() === targetLang.toLowerCase());
-  if (exact) return exact;
-
-  // 4. Language prefix match
-  const prefixMatch = voices.find((v) => v.lang.toLowerCase().startsWith(prefix));
-  if (prefixMatch) return prefixMatch;
-
-  // 5. Fallback to Hindi or Indian English
-  const hiMatch = voices.find((v) => v.lang.toLowerCase().startsWith("hi"));
-  if (hiMatch) return hiMatch;
-  const enInMatch = voices.find((v) => v.lang.toLowerCase() === "en-in");
-  return enInMatch ?? voices[0];
-}
-
 export function AudioAssistProvider({ children }: { children: React.ReactNode }): JSX.Element {
   const initialPrefs = useMemo(() => loadStoredPrefs(), []);
 
@@ -180,12 +118,10 @@ export function AudioAssistProvider({ children }: { children: React.ReactNode })
   const [speechSpeed, setSpeechSpeed] = useState<SpeechSpeed>(initialPrefs.speechSpeed);
   const [language, setLanguage] = useState<string>(initialPrefs.language);
   const [voiceGender, setVoiceGender] = useState<VoiceGender>(initialPrefs.voiceGender);
-  const [voiceEngine, setVoiceEngine] = useState<VoiceEngine>(initialPrefs.voiceEngine);
-  const [browserVoiceName, setBrowserVoiceName] = useState<string>(initialPrefs.browserVoiceName);
-  const [availableBrowserVoices, setAvailableBrowserVoices] = useState<SpeechSynthesisVoice[]>([]);
 
   const [armedId, setArmedId] = useState<string | null>(null);
   const [speakingText, setSpeakingText] = useState<string | null>(null);
+  const [offlineToast, setOfflineToast] = useState<string | null>(null);
   const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
 
   const [stepLearnEnabled, setStepLearnEnabled] = useState<boolean>(true);
@@ -194,19 +130,17 @@ export function AudioAssistProvider({ children }: { children: React.ReactNode })
 
   const armTimerRef = useRef<number | null>(null);
   const subtitleTimerRef = useRef<number | null>(null);
-  const voicesRef = useRef<SpeechSynthesisVoice[]>([]);
+  const toastTimerRef = useRef<number | null>(null);
   const audioElRef = useRef<HTMLAudioElement | null>(null);
   const audioUrlRef = useRef<string | null>(null);
   const ttsAbortRef = useRef<AbortController | null>(null);
 
-  // Persist audio preferences in localStorage
+  // Persist clean audio preferences in localStorage
   useEffect(() => {
     if (typeof window === "undefined") return;
     const payload: StoredAudioPrefs = {
       language,
       voiceGender,
-      voiceEngine,
-      browserVoiceName,
       speechSpeed,
     };
     try {
@@ -214,22 +148,7 @@ export function AudioAssistProvider({ children }: { children: React.ReactNode })
     } catch {
       // ignore storage quota errors
     }
-  }, [language, voiceGender, voiceEngine, browserVoiceName, speechSpeed]);
-
-  // Listen to browser speechSynthesis voices
-  useEffect(() => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    const loadVoices = () => {
-      const list = window.speechSynthesis.getVoices();
-      voicesRef.current = list;
-      setAvailableBrowserVoices(list);
-    };
-    loadVoices();
-    window.speechSynthesis.onvoiceschanged = loadVoices;
-    return () => {
-      window.speechSynthesis.onvoiceschanged = null;
-    };
-  }, []);
+  }, [language, voiceGender, speechSpeed]);
 
   const cleanupAudioElement = useCallback(() => {
     if (ttsAbortRef.current) {
@@ -247,6 +166,17 @@ export function AudioAssistProvider({ children }: { children: React.ReactNode })
     }
   }, []);
 
+  const showOfflineNotice = useCallback(() => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    setOfflineToast("Voice requires internet connection");
+    toastTimerRef.current = window.setTimeout(() => {
+      setOfflineToast(null);
+      toastTimerRef.current = null;
+    }, 3500);
+  }, []);
+
   const clearArmed = useCallback(() => {
     if (armTimerRef.current !== null) {
       window.clearTimeout(armTimerRef.current);
@@ -257,9 +187,6 @@ export function AudioAssistProvider({ children }: { children: React.ReactNode })
 
   const stopSpeaking = useCallback(() => {
     cleanupAudioElement();
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
     if (subtitleTimerRef.current !== null) {
       window.clearTimeout(subtitleTimerRef.current);
       subtitleTimerRef.current = null;
@@ -267,60 +194,6 @@ export function AudioAssistProvider({ children }: { children: React.ReactNode })
     setIsSpeaking(false);
     setSpeakingText(null);
   }, [cleanupAudioElement]);
-
-  const speakWithBrowser = useCallback(
-    (
-      clean: string,
-      targetLangCode: string,
-      targetGender: VoiceGender,
-      targetSpeed: SpeechSpeed,
-      preferredVoice: string
-    ) => {
-      const synth = typeof window !== "undefined" ? window.speechSynthesis : undefined;
-      if (!synth) {
-        setIsSpeaking(false);
-        subtitleTimerRef.current = globalThis.setTimeout(
-          () => setSpeakingText(null),
-          3200
-        ) as unknown as number;
-        return;
-      }
-
-      try {
-        synth.cancel();
-        const utterance = new SpeechSynthesisUtterance(clean);
-        const ttsLang = getLanguageMeta(targetLangCode).ttsLang;
-        utterance.lang = ttsLang;
-        utterance.rate = targetSpeed === "slow" ? 0.82 : 1.0;
-
-        const bestVoice = selectBestBrowserVoice(
-          voicesRef.current,
-          ttsLang,
-          targetGender,
-          preferredVoice
-        );
-        if (bestVoice) {
-          utterance.voice = bestVoice;
-        }
-
-        utterance.onstart = () => setIsSpeaking(true);
-        utterance.onend = () => {
-          setIsSpeaking(false);
-          subtitleTimerRef.current = window.setTimeout(() => setSpeakingText(null), 1200);
-        };
-        utterance.onerror = () => {
-          setIsSpeaking(false);
-          subtitleTimerRef.current = window.setTimeout(() => setSpeakingText(null), 1500);
-        };
-
-        setIsSpeaking(true);
-        window.speechSynthesis.speak(utterance);
-      } catch {
-        setIsSpeaking(false);
-      }
-    },
-    []
-  );
 
   const speak = useCallback(
     (text: string, overrideLangOrOpts?: string | SpeakOverrides) => {
@@ -334,15 +207,10 @@ export function AudioAssistProvider({ children }: { children: React.ReactNode })
 
       const resolvedLang = opts.language ?? language;
       const resolvedGender = opts.gender ?? voiceGender;
-      const resolvedEngine = opts.engine ?? voiceEngine;
       const resolvedSpeed = opts.speed ?? speechSpeed;
-      const resolvedBrowserVoice = opts.browserVoiceName ?? browserVoiceName;
 
-      // Cancel any prior audio cleanly
+      // Cancel any prior audio or request cleanly
       cleanupAudioElement();
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
       if (subtitleTimerRef.current !== null) {
         window.clearTimeout(subtitleTimerRef.current);
         subtitleTimerRef.current = null;
@@ -356,18 +224,7 @@ export function AudioAssistProvider({ children }: { children: React.ReactNode })
         return;
       }
 
-      if (resolvedEngine === "browser") {
-        speakWithBrowser(
-          clean,
-          resolvedLang,
-          resolvedGender,
-          resolvedSpeed,
-          resolvedBrowserVoice
-        );
-        return;
-      }
-
-      // Neural TTS via backend POST /api/tts with automatic browser fallback if offline/503
+      // Exclusively use backend POST /api/tts (edge-tts primary + gTTS backup)
       const controller = new AbortController();
       ttsAbortRef.current = controller;
       setIsSpeaking(true);
@@ -396,48 +253,27 @@ export function AudioAssistProvider({ children }: { children: React.ReactNode })
           };
           audio.onerror = () => {
             cleanupAudioElement();
-            speakWithBrowser(
-              clean,
-              resolvedLang,
-              resolvedGender,
-              resolvedSpeed,
-              resolvedBrowserVoice
-            );
+            setIsSpeaking(false);
+            setSpeakingText(null);
+            showOfflineNotice();
           };
 
           void audio.play().catch(() => {
             cleanupAudioElement();
-            speakWithBrowser(
-              clean,
-              resolvedLang,
-              resolvedGender,
-              resolvedSpeed,
-              resolvedBrowserVoice
-            );
+            setIsSpeaking(false);
+            setSpeakingText(null);
+            showOfflineNotice();
           });
         })
         .catch(() => {
           if (controller.signal.aborted) return;
-          // Seamless offline / 503 fallback to device speechSynthesis
-          speakWithBrowser(
-            clean,
-            resolvedLang,
-            resolvedGender,
-            resolvedSpeed,
-            resolvedBrowserVoice
-          );
+          cleanupAudioElement();
+          setIsSpeaking(false);
+          setSpeakingText(null);
+          showOfflineNotice();
         });
     },
-    [
-      browserVoiceName,
-      cleanupAudioElement,
-      language,
-      muted,
-      speakWithBrowser,
-      speechSpeed,
-      voiceEngine,
-      voiceGender,
-    ]
+    [cleanupAudioElement, language, muted, showOfflineNotice, speechSpeed, voiceGender]
   );
 
   const testVoice = useCallback(
@@ -479,9 +315,6 @@ export function AudioAssistProvider({ children }: { children: React.ReactNode })
       const next = !prev;
       if (next) {
         cleanupAudioElement();
-        if (typeof window !== "undefined" && "speechSynthesis" in window) {
-          window.speechSynthesis.cancel();
-        }
         setIsSpeaking(false);
       }
       return next;
@@ -511,6 +344,9 @@ export function AudioAssistProvider({ children }: { children: React.ReactNode })
   useEffect(() => {
     return () => {
       cleanupAudioElement();
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
     };
   }, [cleanupAudioElement]);
 
@@ -526,13 +362,9 @@ export function AudioAssistProvider({ children }: { children: React.ReactNode })
       setLanguage,
       voiceGender,
       setVoiceGender,
-      voiceEngine,
-      setVoiceEngine,
-      browserVoiceName,
-      setBrowserVoiceName,
-      availableBrowserVoices,
       armedId,
       speakingText,
+      offlineToast,
       isSpeaking,
       speak,
       testVoice,
@@ -554,11 +386,9 @@ export function AudioAssistProvider({ children }: { children: React.ReactNode })
       speechSpeed,
       language,
       voiceGender,
-      voiceEngine,
-      browserVoiceName,
-      availableBrowserVoices,
       armedId,
       speakingText,
+      offlineToast,
       isSpeaking,
       speak,
       testVoice,
@@ -577,12 +407,17 @@ export function AudioAssistProvider({ children }: { children: React.ReactNode })
   return (
     <AudioAssistContext.Provider value={value}>
       {children}
-      {/* Accessible aria-live subtitle bar when speaking or armed in Bolkar Batao mode */}
+      {/* Accessible aria-live subtitle / offline notice bar */}
       <div
         aria-live="polite"
         aria-atomic="true"
-        className="pointer-events-none fixed bottom-24 left-1/2 z-50 w-[min(92vw,520px)] -translate-x-1/2 lg:bottom-6"
+        className="pointer-events-none fixed bottom-24 left-1/2 z-50 flex w-[min(92vw,520px)] -translate-x-1/2 flex-col gap-2 lg:bottom-6"
       >
+        {offlineToast && (
+          <div className="pointer-events-auto rounded-xl border-2 border-ink bg-amber-100 px-4 py-2.5 text-center text-xs font-extrabold text-ink shadow-tactile">
+            {offlineToast}
+          </div>
+        )}
         {speakingText && (
           <div className="pointer-events-auto flex items-center justify-between gap-3 rounded-xl border-2 border-ink bg-indigoDeep px-4 py-2.5 text-sm font-semibold text-white shadow-tactile">
             <span className="truncate">🔊 {speakingText}</span>

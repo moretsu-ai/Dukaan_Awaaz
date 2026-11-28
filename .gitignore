@@ -1,7 +1,7 @@
-# Environment secrets
+# Environment secrets (keep .env.example tracked)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 
 # Python
 __pycache__/
@@ -13,16 +13,17 @@ venv/
 .mypy_cache/
 .ruff_cache/
 
-# SQLite databases
+# SQLite databases & local data
 *.db
 *.sqlite
 *.sqlite3
-data/*.db
-backend/data/*.db
+data/
+backend/data/
 
 # Node / Frontend
 node_modules/
 dist/
+frontend/dist/
 build/
 .vite/
 

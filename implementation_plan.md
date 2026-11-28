@@ -95,10 +95,10 @@
 **Goal:** Ensure any evaluator can clone the public GitHub repo and launch the full working app with **one command and zero secrets**.
 
 ### Milestones
-- [ ] **5.1** Add `backend/Dockerfile`, `frontend/Dockerfile` (multi-stage Node build -> Nginx serving built SPA on port `3000` and reverse-proxying `/api/` -> `http://backend:8000/api/`), and `frontend/nginx.conf`.
-- [ ] **5.2** Add root `docker-compose.yml` exposing `ports: - "3000:3000"` on `frontend`, using optional env defaults (`WISPR_API_KEY=${WISPR_API_KEY:-}`, `GEMINI_API_KEY=${GEMINI_API_KEY:-}`), with **NO mandatory `env_file:` directive**.
-- [ ] **5.3** Add root `.env.example` with clear placeholders (`WISPR_API_KEY=your_wispr_flow_api_key_here`, `GEMINI_API_KEY=your_google_gemini_api_key_here`) and ensure `.env` is in `.gitignore`.
-- [ ] **5.4** Write clear root `README.md` with 1-command Docker launch instructions, Demo PIN (`1234`), feature showcase, and optional Vercel/Render deployment guide.
+- [x] **5.1** Add `backend/Dockerfile`, `frontend/Dockerfile` (multi-stage Node build -> Nginx serving built SPA on port `3000` and reverse-proxying `/api/` -> `http://backend:8000/api/`), and `frontend/nginx.conf`.
+- [x] **5.2** Add root `docker-compose.yml` exposing `ports: - "3000:3000"` on `frontend`, using optional env defaults (`WISPR_API_KEY=${WISPR_API_KEY:-}`, `GEMINI_API_KEY=${GEMINI_API_KEY:-}`), with **NO mandatory `env_file:` directive**.
+- [x] **5.3** Add root `.env.example` with clear placeholders (`WISPR_API_KEY=your_wispr_flow_api_key_here`, `GEMINI_API_KEY=your_google_gemini_api_key_here`) and ensure `.env` is in `.gitignore`.
+- [x] **5.4** Write clear root `README.md` with 1-command Docker launch instructions, Demo PIN (`1234`), feature showcase, and optional Vercel/Render deployment guide.
 - [ ] **5.5** Verify public GitHub repository visibility and clean git history with substantial original code.
 
 ### Mandatory Final Acceptance Test (Run Exactly as Evaluators Will)
